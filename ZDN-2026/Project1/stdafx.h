@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <iostream>
 #include <iomanip>
@@ -13,9 +13,12 @@
 
 #include "Error.h"
 #include "Parm.h"
-#include "LT.h" 
+#include "LT.h"
 #include "IT.h"
 #include "In.h"
 #include "Log.h"
 #include "Lexer.h"
 #include "FST.h"
+#include "GRB.h"
+#include "Lex.h"
+#include "Mfst.h"
