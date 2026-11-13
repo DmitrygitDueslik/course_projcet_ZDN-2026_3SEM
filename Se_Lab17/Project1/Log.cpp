@@ -143,46 +143,36 @@ namespace Log
 	void WriteIT ( LOG& log, IT::IdTable& it )
 	{
 		if ( !log.isOpen ) return;
-
-		log.stream << "Таблица идентификаторов:" << std::endl;
-
+		static const char* types[] = { "-", "digit", "letter", "logic", "text" };
+		static const char* kinds[] = { "-", "переменная", "функция", "параметр", "литерал",
+									   "массив", "процедура", "не объявлен" };
+		log.stream << "---- Таблица идентификаторов ----" << std::endl;
+		log.stream << std::left
+			<< std::setw ( 5 ) << "№" << std::setw ( 10 ) << "Имя" << std::setw ( 10 ) << "Область"
+			<< std::setw ( 13 ) << "Вид" << std::setw ( 8 ) << "Тип" << std::setw ( 8 ) << "Лексема"
+			<< "Значение" << std::endl;
 		for ( int i = 0; i < it.size; i++ ) {
 			IT::Entry& e = it.table[i];
-
-			log.stream << i << ": ";
-
+			log.stream << std::setw ( 5 ) << i
+				<< std::setw ( 10 ) << (e.idtype == IT::L ? "-" : e.id)
+				<< std::setw ( 10 ) << (e.scope[0] ? e.scope : "-")
+				<< std::setw ( 13 ) << kinds[e.idtype]
+				<< std::setw ( 8 ) << types[e.iddatatype]
+				<< std::setw ( 8 ) << e.idxfirstLE;
 			if ( e.idtype == IT::L ) {
-				log.stream << "-";
+				if ( e.iddatatype == IT::DIGIT )       log.stream << e.value.vint;
+				else if ( e.iddatatype == IT::LOGIC )  log.stream << (e.value.vint ? "true" : "false");
+				else if ( e.iddatatype == IT::LETTER ) log.stream << "'" << e.value.vstr.str << "'";
+				else                                 log.stream << "\"" << e.value.vstr.str << "\"";
 			}
-			else {
-				for ( int k = 0; k < ID_MAXSIZE && e.id[k] != '\0'; k++ )
-					log.stream << e.id[k];
+			else if ( e.idtype == IT::A )
+				log.stream << "размер " << e.arrsize;
+			else if ( e.idtype == IT::F || e.idtype == IT::R ) {
+				log.stream << "параметров " << e.nparams;
+				if ( e.lib ) log.stream << ", библиотека";
 			}
-
-			// вид
-			if ( e.idtype == IT::V ) log.stream << " | вид: переменная (V)";
-			if ( e.idtype == IT::F ) log.stream << " | вид: функция (F)";
-			if ( e.idtype == IT::P ) log.stream << " | вид: параметр (P)";
-			if ( e.idtype == IT::L ) log.stream << " | вид: литерал (L)";
-
-			// тип данных
-			if ( e.iddatatype == IT::DIGIT ) log.stream << " | тип: integer";
-			else                         log.stream << " | тип: string";
-
-			// значение
-			if ( e.idtype != IT::F ) {
-				if ( e.iddatatype == IT::DIGIT ) {
-					log.stream << " | значение: " << e.value.vint;
-				}
-				else {
-					log.stream << " | значение: '";
-					for ( int k = 0; k < e.value.vstr.len; k++ )
-						log.stream << e.value.vstr.str[k];
-					log.stream << "'";
-				}
-			}
-
-			log.stream << " | первое вхождение в ТЛ: " << e.idxfirstLE << std::endl;
+			log.stream << std::endl;
 		}
+		log.stream << std::right << "Всего строк: " << it.size << std::endl;
 	}
 }
