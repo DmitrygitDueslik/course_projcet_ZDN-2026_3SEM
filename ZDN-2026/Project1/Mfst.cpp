@@ -6,34 +6,36 @@ char rbuf[205], sbuf[205], lbuf[1024];                  // буферы для печати
 #define NS(n)   GRB::Rule::Chain::N(n)
 #define TS(n)   GRB::Rule::Chain::T(n)
 #define ISNS(n) GRB::Rule::Chain::isN(n)
+#define MFST_OUT if (MFST::trace) *MFST::trace
 
 // шаг с правилом: номер, правило, лента, стек
-#define MFST_TRACE1 std::cout << std::setw(4) << std::left << ++FST_TRACE_n << ": " \
+#define MFST_TRACE1 MFST_OUT << std::setw(4) << std::left << ++FST_TRACE_n << ": " \
 	<< std::setw(20) << std::left << rule.getCRule(rbuf, nrulechain)                   \
 	<< std::setw(30) << std::left << getCLenta(lbuf, lenta_position)                   \
 	<< std::setw(20) << std::left << getCSt(sbuf)                                      \
 	<< std::endl;
 
 // состояние после шага (номер шага не меняется)
-#define MFST_TRACE2 std::cout << std::setw(4) << std::left << FST_TRACE_n << ": "      \
+#define MFST_TRACE2 MFST_OUT << std::setw(4) << std::left << FST_TRACE_n << ": "      \
 	<< std::setw(20) << std::left << " "                                               \
 	<< std::setw(30) << std::left << getCLenta(lbuf, lenta_position)                   \
 	<< std::setw(20) << std::left << getCSt(sbuf)                                      \
 	<< std::endl;
 
 // новый шаг без правила (сдвиг ленты)
-#define MFST_TRACE3 std::cout << std::setw(4) << std::left << ++FST_TRACE_n << ": "    \
+#define MFST_TRACE3 MFST_OUT  << std::setw(4) << std::left << ++FST_TRACE_n << ": "    \
 	<< std::setw(20) << std::left << " "                                               \
 	<< std::setw(30) << std::left << getCLenta(lbuf, lenta_position)                   \
 	<< std::setw(20) << std::left << getCSt(sbuf)                                      \
 	<< std::endl;
 
-#define MFST_TRACE4(c)    std::cout << std::setw(4) << std::left << ++FST_TRACE_n << ": " << std::setw(20) << std::left << c << std::endl;
-#define MFST_TRACE5(c)    std::cout << std::setw(4) << std::left << FST_TRACE_n << ": "   << std::setw(20) << std::left << c << std::endl;
-#define MFST_TRACE6(c, k) std::cout << std::setw(4) << std::left << FST_TRACE_n << ": "   << std::setw(20) << std::left << c << k << std::endl;
+#define MFST_TRACE4(c)   MFST_OUT  << std::setw(4) << std::left << ++FST_TRACE_n << ": " << std::setw(20) << std::left << c << std::endl;
+#define MFST_TRACE5(c)  MFST_OUT  << std::setw(4) << std::left << FST_TRACE_n << ": "   << std::setw(20) << std::left << c << std::endl;
+#define MFST_TRACE6(c, k) MFST_OUT << std::setw(4) << std::left << FST_TRACE_n << ": "   << std::setw(20) << std::left << c << k << std::endl;
 
 namespace MFST
 {
+	std::ostream* trace = nullptr;
 	MfstState::MfstState ( )
 	{
 		lenta_position = 0;

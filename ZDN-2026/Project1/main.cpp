@@ -37,6 +37,31 @@ int wmain ( int argc, wchar_t* argv[] )
 		std::cout << "Лексический анализ выполнен без ошибок" << std::endl;
 		std::cout << "Лексем: " << lt.size << ", идентификаторов: " << it.size << std::endl;
 
+		// 5. Синтаксический анализ
+		LEX::LEX lex;
+		lex.lextable = lt;
+		lex.idtable = it;
+
+		if ( parm.trace ) {
+			MFST::trace = &log.stream;                 // трассировка – в протокол
+			MFST_TRACE_START
+		}
+		MFST::Mfst mfst ( lex, GRB::getGreibach ( ) );
+		bool syntaxOk = mfst.start ( );
+
+		if ( syntaxOk ) {
+			Log::WriteLine ( log, "Синтаксический анализ выполнен без ошибок", "" );
+		}
+		else {
+			Log::WriteLine ( log, "Синтаксический анализ: обнаружены ошибки", "" );
+			char diag[MFST_DIAGN_MAXSIZE];
+			for ( short k = 0; k < MFST_DIAGN_NUMBER; k++ ) {
+				mfst.getDiagnosis ( k, diag );
+				if ( diag[0] != 0x00 )
+					Log::WriteLine ( log, diag, "" );
+			}
+		}
+
 		LT::Delete ( lt );
 		IT::Delete ( it );
 

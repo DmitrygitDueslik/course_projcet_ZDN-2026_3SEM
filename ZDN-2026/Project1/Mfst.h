@@ -11,7 +11,7 @@
 typedef std::stack<short> MFSTSTSTACK;               // стек автомата
 
 // заголовок трассировки
-#define MFST_TRACE_START std::cout << std::setw(4)  << std::left << "Шаг" << ":"          \
+#define MFST_TRACE_START if (MFST::trace) *MFST::trace << std::setw(4) << std::left << "Шаг" << ":" \
                                    << std::setw(20) << std::left << " Правило"            \
                                    << std::setw(30) << std::left << " Входная лента"      \
                                    << std::setw(20) << std::left << " Стек"               \
@@ -19,6 +19,7 @@ typedef std::stack<short> MFSTSTSTACK;               // стек автомата
 
 namespace MFST
 {
+	extern std::ostream* trace;
 	struct MfstState                        // состояние автомата (для сохранения)
 	{
 		short lenta_position;               // позиция на ленте
