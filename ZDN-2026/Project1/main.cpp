@@ -12,6 +12,8 @@ int wmain ( int argc, wchar_t* argv[] )
 	parm.out[0] = L'\0';
 	parm.log[0] = L'\0';
 
+	int result = 0;                                    // код возврата: 0 – успех, 1 – ошибка
+
 	try {
 		// 1. Обработка параметров
 		parm = Parm::getparm ( argc, argv );
@@ -43,7 +45,7 @@ int wmain ( int argc, wchar_t* argv[] )
 		lex.idtable = it;
 
 		if ( parm.trace ) {
-			MFST::trace = &log.stream;                 // трассировка – в протокол
+			MFST::trace = &log.stream;
 			MFST_TRACE_START
 		}
 		MFST::Mfst mfst ( lex, GRB::getGreibach ( ) );
@@ -51,9 +53,23 @@ int wmain ( int argc, wchar_t* argv[] )
 
 		if ( syntaxOk ) {
 			Log::WriteLine ( log, "Синтаксический анализ выполнен без ошибок", "" );
+
+			// 6. Семантический анализ (при ошибке бросает исключение, его ловит catch ниже)
+			Semantic::Analyze ( lt, it );
+			Log::WriteLine ( log, "Семантический анализ выполнен без ошибок", "" );
+			std::cout << "Семантический анализ выполнен без ошибок" << std::endl;
+
+			//// 7. Преобразование выражений в польскую запись (после семантики: таблица лексем изменяется)
+			//if ( parm.rpn ) {
+			//	Log::WriteLine ( log, "Выражения и польская запись:", "" );
+			//	Polish::out = &log.stream;
+			//}
+			//int exprCount = PolishAll ( lt, it );
+			//std::cout << "Выражений преобразовано в польскую запись: " << exprCount << std::endl;
 		}
 		else {
 			Log::WriteLine ( log, "Синтаксический анализ: обнаружены ошибки", "" );
+			result = 1;
 			char diag[MFST_DIAGN_MAXSIZE];
 			for ( short k = 0; k < MFST_DIAGN_NUMBER; k++ ) {
 				mfst.getDiagnosis ( k, diag );
@@ -70,6 +86,7 @@ int wmain ( int argc, wchar_t* argv[] )
 		Log::Close ( log );
 	}
 	catch ( Error::ERROR e ) {
+		result = 1;
 		Log::WriteError ( log, e );
 		if ( log.isOpen ) {
 			std::cout << "Ошибка " << e.id << ": " << e.message;
@@ -80,7 +97,7 @@ int wmain ( int argc, wchar_t* argv[] )
 		Log::Close ( log );
 	}
 
-	system ( "pause" );
+	if ( argc == 1 ) system ( "pause" );                // пауза только при запуске без параметров
 
-	return 0;
+	return result;
 }

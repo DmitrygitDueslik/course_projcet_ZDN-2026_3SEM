@@ -3,12 +3,9 @@
 
 namespace Lexer
 {
-	extern FST::FST fSymLit;
-	extern FST::FST fTextLit;
 	static char EMPTY[] = "";
 
-	// ---------------- конечные автоматы ----------------
-	// создаются один раз при запуске программы
+	//  конечные автоматы
 	static FST::FST fDigit ( EMPTY, FST_DIGIT ), fLetter ( EMPTY, FST_LETTER ),
 		fLogic ( EMPTY, FST_LOGIC ), fText ( EMPTY, FST_TEXT ),
 		fUnit ( EMPTY, FST_UNIT ), fAct ( EMPTY, FST_ACT ),
@@ -41,7 +38,7 @@ namespace Lexer
 
 	struct Rule { FST::FST* fst; char lexema; int sub; };
 
-	// ключевые слова (порядок важен: ключевые слова проверяются раньше идентификатора)
+	// ключевые слова
 	static Rule WORDS[] = {
 		{ &fDigit, LEX_TYPE, IT::DIGIT },   { &fLetter, LEX_TYPE, IT::LETTER },
 		{ &fLogic, LEX_TYPE, IT::LOGIC },   { &fText, LEX_TYPE, IT::TEXT },
@@ -91,7 +88,7 @@ namespace Lexer
 		return nullptr;
 	}
 
-	// копирование имени длиной не больше ID_MAXSIZE (без strcpy – он запрещен проверками SDL)
+	// копирование имени длиной не больше ID_MAXSIZE
 	static void copyStr ( char* dst, const char* src )
 	{
 		int k = 0;
@@ -99,52 +96,111 @@ namespace Lexer
 		dst[k] = '\0';
 	}
 
-	// ---------------- функции стандартной библиотеки ----------------
-	struct LibFunc { const char* name; IT::IDDATATYPE type; int n; IT::IDDATATYPE p1, p2; };
-	static const LibFunc LIB[] = {
-		{ "random",   IT::DIGIT,  1, IT::DIGIT, IT::NODEF },
-		{ "absolute", IT::DIGIT,  1, IT::DIGIT, IT::NODEF },
-		{ "min",      IT::DIGIT,  2, IT::DIGIT, IT::DIGIT },
-		{ "max",      IT::DIGIT,  2, IT::DIGIT, IT::DIGIT },
-		{ "power",    IT::DIGIT,  2, IT::DIGIT, IT::DIGIT },
-		{ "code",     IT::DIGIT,  1, IT::LETTER, IT::NODEF },
-		{ "sign",     IT::LETTER, 1, IT::DIGIT, IT::NODEF },
-		{ "length",   IT::DIGIT,  1, IT::TEXT, IT::NODEF },
-		{ "symbolat", IT::LETTER, 2, IT::TEXT, IT::DIGIT },
-		{ "concat",   IT::TEXT,   2, IT::TEXT, IT::TEXT },
-		{ "size",     IT::DIGIT,  1, IT::NODEF, IT::NODEF }   // параметр – массив любого типа
-	};
-
-	static void addLibrary ( IT::IdTable& it )
+	// Сигнатура библиотечной функции
+	static bool librarySignature ( const char* name, IT::IDDATATYPE& type,
+		int& count, IT::IDDATATYPE& first, IT::IDDATATYPE& second )
 	{
-		for ( const LibFunc& f : LIB ) {
-			IT::Entry e = IT::NewEntry ( );
-			copyStr ( e.id, f.name );
-			e.idtype = IT::F;
-			e.iddatatype = f.type;
-			e.lib = true;
-			e.nparams = f.n;
-			e.ptype[0] = f.p1;
-			e.ptype[1] = f.p2;
-			IT::Add ( it, e );
+		IT::IDDATATYPE result = IT::DIGIT;
+		IT::IDDATATYPE arg1 = IT::DIGIT;
+		IT::IDDATATYPE arg2 = IT::NODEF;
+
+		switch ( name[0] ) {
+			case 'a':
+				if ( strcmp ( name, "absolute" ) != 0 ) return false;
+				break;
+			case 'c':
+				if ( strcmp ( name, "code" ) == 0 ) {
+					arg1 = IT::LETTER;
+					break;
+				}
+				if ( strcmp ( name, "concat" ) != 0 ) return false;
+				result = IT::TEXT;
+				arg1 = arg2 = IT::TEXT;
+				break;
+			case 'l':
+				if ( strcmp ( name, "length" ) != 0 ) return false;
+				arg1 = IT::TEXT;
+				break;
+			case 'm':
+				if ( strcmp ( name, "min" ) != 0 && strcmp ( name, "max" ) != 0 ) return false;
+				arg2 = IT::DIGIT;
+				break;
+			case 'p':
+				if ( strcmp ( name, "power" ) != 0 ) return false;
+				arg2 = IT::DIGIT;
+				break;
+			case 'r':
+				if ( strcmp ( name, "random" ) != 0 ) return false;
+				break;
+			case 's':
+				if ( strcmp ( name, "sign" ) == 0 ) {
+					result = IT::LETTER;
+					break;
+				}
+				if ( strcmp ( name, "size" ) == 0 ) {
+					arg1 = IT::NODEF;
+					break;
+				}
+				if ( strcmp ( name, "symbolat" ) != 0 ) return false;
+				result = IT::LETTER;
+				arg1 = IT::TEXT;
+				arg2 = IT::DIGIT;
+				break;
+			default:
+				return false;
 		}
+
+		type = result;
+		count = arg2 == IT::NODEF ? 1 : 2;
+		first = arg1;
+		second = arg2;
+		return true;
 	}
 
-	// ---------------- вспомогательное ----------------
+	bool IsLibraryName ( const char* name )
+	{
+		IT::IDDATATYPE type, first, second;
+		int count;
+		return librarySignature ( name, type, count, first, second );
+	}
+
+	//  вспомогательное
 	static bool isLetter ( unsigned char c ) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
 	static bool isDigit ( unsigned char c ) { return c >= '0' && c <= '9'; }
 
-	// литерал уже есть в таблице? (одинаковые литералы хранятся один раз)
+	enum TokenKind { END_TAG, WORD, INTEGER, QUOTED_LITERAL, SYMBOL };
+
+	static TokenKind tokenKind ( unsigned char c, unsigned char next )
+	{
+		if ( c == '<' && next == '/' ) return END_TAG;
+		if ( isLetter ( c ) ) return WORD;
+		if ( isDigit ( c ) ) return INTEGER;
+		if ( c == '\'' || c == '"' ) return QUOTED_LITERAL;
+		return SYMBOL;
+	}
+
+	static bool literalChar ( unsigned char c, unsigned char quote )
+	{
+		return c != quote && c != IN_CODE_SEP &&
+			((c >= 0x20 && c <= 0x7E) || (c >= 0x80 && c != 0x98));
+	}
+
+	// одинаковые литералы хранятся один раз
 	static int findLiteral ( IT::IdTable& it, IT::IDDATATYPE type, int vint, const char* str, int len )
 	{
 		for ( int i = 0; i < it.size; i++ ) {
 			IT::Entry& e = it.table[i];
 			if ( e.idtype != IT::L || e.iddatatype != type ) continue;
-			if ( type == IT::DIGIT || type == IT::LOGIC ) {
-				if ( e.value.vint == vint ) return i;
+			switch ( type ) {
+				case IT::DIGIT:
+				case IT::LOGIC:
+					if ( e.value.vint == vint ) return i;
+					break;
+				default:
+					if ( e.value.vstr.len == len && memcmp ( e.value.vstr.str, str, len ) == 0 )
+						return i;
+					break;
 			}
-			else if ( e.value.vstr.len == len && memcmp ( e.value.vstr.str, str, len ) == 0 )
-				return i;
 		}
 		return (int)TI_NULLIDX;
 	}
@@ -160,14 +216,12 @@ namespace Lexer
 		LT::Add ( lt, e );
 	}
 
-	// ---------------- лексический анализ ----------------
+	//  лексический анализ
 	void Scan ( In::IN& in, LT::LexTable& lt, IT::IdTable& it )
 	{
 		unsigned char* text = in.text;
 		int size = in.size;
 		char buf[TI_STR_MAXSIZE + 64];
-
-		addLibrary ( it );
 
 		char scope[ID_MAXSIZE + 1] = "";   // текущая область видимости
 		int  curSub = -1;                  // строка ТИ текущей подпрограммы
@@ -191,208 +245,241 @@ namespace Lexer
 
 			int lexBefore = lt.size;
 
-			// ---- закрывающая инструкция </имя> ----
-			if ( c == '<' && i + 1 < size && text[i + 1] == '/' ) {
-				int j = i + 2, len = 2;
-				buf[0] = '<'; buf[1] = '/';
-				while ( j < size && isLetter ( text[j] ) && len < 60 ) buf[len++] = (char)text[j++];
-				if ( j < size && text[j] == '>' ) { buf[len++] = '>'; j++; }
-				buf[len] = '\0';
-				const Rule* r = find ( ENDS, sizeof ( ENDS ) / sizeof ( Rule ), buf );
-				if ( !r ) throw ERROR_THROW_IN ( 122, line, pos );
-				addLexema ( lt, r->lexema, line, pos );
-				if ( r->lexema == LEX_END_UNIT || r->lexema == LEX_END_ACT || r->lexema == LEX_END_ORIGIN ) {
-					scope[0] = '\0';
-					curSub = -1;
-				}
-				i = j;
-			}
-			// ---- слово: ключевое слово или идентификатор ----
-			else if ( isLetter ( c ) ) {
-				int j = i, len = 0;
-				while ( j < size && (isLetter ( text[j] ) || isDigit ( text[j] )) ) {
-					if ( len < 60 ) buf[len] = (char)text[j];
-					len++; j++;
-				}
-				buf[len < 60 ? len : 60] = '\0';
-
-				const Rule* r = find ( WORDS, sizeof ( WORDS ) / sizeof ( Rule ), buf );
-				if ( r ) {
-					addLexema ( lt, r->lexema, line, pos, (int)LT_TI_NULLIDX, r->sub );
-					if ( r->lexema == LEX_ORIGIN && lt.size >= 2 && lt.table[lt.size - 2].lexema[0] == LEX_TAGOPEN ) {
-						copyStr ( scope, TI_SCOPE_ORIGIN );
-						curSub = -1;
-					}
-				}
-				else if ( check ( fTrue, buf ) || check ( fFalse, buf ) )      // логический литерал
-				{
-					int v = check ( fTrue, buf ) ? 1 : 0;
-					int idx = findLiteral ( it, IT::LOGIC, v, nullptr, 0 );
-					if ( idx == (int)TI_NULLIDX ) {
-						IT::Entry e = IT::NewEntry ( );
-						e.idtype = IT::L;
-						e.iddatatype = IT::LOGIC;
-						e.value.vint = v;
-						e.idxfirstLE = lt.size;
-						idx = IT::Add ( it, e );
-					}
-					addLexema ( lt, LEX_LITERAL, line, pos, idx );
-				}
-				else if ( check ( fId, buf ) )                  // идентификатор
-				{
-					if ( len > ID_MAXSIZE ) throw ERROR_THROW_IN ( 123, line, pos );
-
-					int n = lt.size;
-					char l1 = n >= 1 ? lt.table[n - 1].lexema[0] : 0;
-					char l2 = n >= 2 ? lt.table[n - 2].lexema[0] : 0;
-					IT::IDDATATYPE type = (l1 == LEX_TYPE) ? (IT::IDDATATYPE)lt.table[n - 1].sub : IT::NODEF;
-					int idx;
-
-					if ( l1 == LEX_TYPE && l2 == LEX_UNIT )              // <unit тип ИМЯ
-					{
-						IT::Entry e = IT::NewEntry ( );
-						copyStr ( e.id, buf );
-						e.idtype = IT::F;
-						e.iddatatype = type;
-						e.idxfirstLE = lt.size;
-						idx = IT::Add ( it, e );
-						copyStr ( scope, buf );
-						curSub = idx;
-						inHeader = true;
-					}
-					else if ( l1 == LEX_ACT )                            // <act ИМЯ
-					{
-						IT::Entry e = IT::NewEntry ( );
-						copyStr ( e.id, buf );
-						e.idtype = IT::R;
-						e.idxfirstLE = lt.size;
-						idx = IT::Add ( it, e );
-						copyStr ( scope, buf );
-						curSub = idx;
-						inHeader = true;
-					}
-					else if ( l1 == LEX_TYPE && inHeader )              // параметр: тип ИМЯ
-					{
-						IT::Entry e = IT::NewEntry ( );
-						copyStr ( e.id, buf );
-						copyStr ( e.scope, scope );
-						e.idtype = IT::P;
-						e.iddatatype = type;
-						e.idxfirstLE = lt.size;
-						idx = IT::Add ( it, e );
-						if ( curSub >= 0 ) {
-							IT::Entry& f = it.table[curSub];
-							if ( f.nparams < TI_MAX_PARAMS ) f.ptype[f.nparams] = type;
-							f.nparams++;
+			unsigned char next = i + 1 < size ? text[i + 1] : 0;
+			switch ( tokenKind ( c, next ) ) {
+				//  закрывающая инструкция </имя>
+				case END_TAG: {
+						int j = i + 2, len = 2;
+						buf[0] = '<'; buf[1] = '/';
+						while ( j < size && isLetter ( text[j] ) && len < 60 ) buf[len++] = (char)text[j++];
+						if ( j < size && text[j] == '>' ) { buf[len++] = '>'; j++; }
+						buf[len] = '\0';
+						const Rule* r = find ( ENDS, sizeof ( ENDS ) / sizeof ( Rule ), buf );
+						if ( !r ) throw ERROR_THROW_IN ( 122, line, pos );
+						addLexema ( lt, r->lexema, line, pos );
+						if ( r->lexema == LEX_END_UNIT || r->lexema == LEX_END_ACT || r->lexema == LEX_END_ORIGIN ) {
+							scope[0] = '\0';
+							curSub = -1;
 						}
+						i = j;
+						break;
 					}
-					else if ( l1 == LEX_TYPE && l2 == LEX_VAR )          // <var тип ИМЯ
-					{
-						IT::Entry e = IT::NewEntry ( );
-						copyStr ( e.id, buf );
-						copyStr ( e.scope, scope );
-						e.idtype = IT::V;
-						e.iddatatype = type;
-						e.idxfirstLE = lt.size;
-						idx = IT::Add ( it, e );
-						pendingVar = idx;
+							//  слово ключевое слово или идентификатор
+				case WORD: {
+						int j = i, len = 0;
+						while ( j < size && (isLetter ( text[j] ) || isDigit ( text[j] )) ) {
+							if ( len < 60 ) buf[len] = (char)text[j];
+							len++; j++;
+						}
+						buf[len < 60 ? len : 60] = '\0';
+						i = j;
+
+						const Rule* r = find ( WORDS, sizeof ( WORDS ) / sizeof ( Rule ), buf );
+						if ( r ) {
+							addLexema ( lt, r->lexema, line, pos, (int)LT_TI_NULLIDX, r->sub );
+							if ( r->lexema == LEX_ORIGIN && lt.size >= 2 && lt.table[lt.size - 2].lexema[0] == LEX_TAGOPEN ) {
+								copyStr ( scope, TI_SCOPE_ORIGIN );
+								curSub = -1;
+							}
+							break;
+						}
+						bool isTrue = check ( fTrue, buf );
+						if ( isTrue || check ( fFalse, buf ) ) {
+							int v = isTrue ? 1 : 0;
+							int idx = findLiteral ( it, IT::LOGIC, v, nullptr, 0 );
+							if ( idx == (int)TI_NULLIDX ) {
+								IT::Entry e = IT::NewEntry ( );
+								e.idtype = IT::L;
+								e.iddatatype = IT::LOGIC;
+								e.value.vint = v;
+								e.idxfirstLE = lt.size;
+								idx = IT::Add ( it, e );
+							}
+							addLexema ( lt, LEX_LITERAL, line, pos, idx );
+							break;
+						}
+						if ( !check ( fId, buf ) ) throw ERROR_THROW_IN ( 122, line, pos );
+						if ( len > ID_MAXSIZE ) throw ERROR_THROW_IN ( 123, line, pos );
+
+						int n = lt.size;
+						char l1 = n >= 1 ? lt.table[n - 1].lexema[0] : 0;
+						char l2 = n >= 2 ? lt.table[n - 2].lexema[0] : 0;
+						IT::IDDATATYPE type = (l1 == LEX_TYPE) ? (IT::IDDATATYPE)lt.table[n - 1].sub : IT::NODEF;
+						int idx;
+
+						char declaration = 0;
+						switch ( l1 ) {
+							case LEX_ACT:
+								declaration = LEX_ACT;
+								break;
+							case LEX_TYPE:
+								if ( l2 == LEX_UNIT ) declaration = LEX_UNIT;
+								if ( declaration == 0 && inHeader ) declaration = LEX_TYPE;
+								if ( declaration == 0 && l2 == LEX_VAR ) declaration = LEX_VAR;
+								break;
+						}
+
+						switch ( declaration ) {
+							case LEX_UNIT: {                                  // <unit тип ИМЯ
+									IT::Entry e = IT::NewEntry ( );
+									copyStr ( e.id, buf );
+									e.idtype = IT::F;
+									e.iddatatype = type;
+									e.idxfirstLE = lt.size;
+									idx = IT::Add ( it, e );
+									copyStr ( scope, buf );
+									curSub = idx;
+									inHeader = true;
+									break;
+								}
+							case LEX_ACT: {                                   // <act ИМЯ
+									IT::Entry e = IT::NewEntry ( );
+									copyStr ( e.id, buf );
+									e.idtype = IT::R;
+									e.idxfirstLE = lt.size;
+									idx = IT::Add ( it, e );
+									copyStr ( scope, buf );
+									curSub = idx;
+									inHeader = true;
+									break;
+								}
+							case LEX_TYPE: {                                  // параметр тип ИМЯ
+									IT::Entry e = IT::NewEntry ( );
+									copyStr ( e.id, buf );
+									copyStr ( e.scope, scope );
+									e.idtype = IT::P;
+									e.iddatatype = type;
+									e.idxfirstLE = lt.size;
+									idx = IT::Add ( it, e );
+									if ( curSub >= 0 ) {
+										IT::Entry& f = it.table[curSub];
+										if ( f.nparams < TI_MAX_PARAMS ) f.ptype[f.nparams] = type;
+										f.nparams++;
+									}
+									break;
+								}
+							case LEX_VAR: {                                   // <var тип ИМЯ
+									IT::Entry e = IT::NewEntry ( );
+									copyStr ( e.id, buf );
+									copyStr ( e.scope, scope );
+									e.idtype = IT::V;
+									e.iddatatype = type;
+									e.idxfirstLE = lt.size;
+									idx = IT::Add ( it, e );
+									pendingVar = idx;
+									break;
+								}
+							default: {                                        // использование имени
+									idx = IT::IsId ( it, buf, scope );                // в своей области
+									if ( idx == (int)TI_NULLIDX )
+										idx = IT::IsId ( it, buf, "" );               // среди подпрограмм
+									if ( idx == (int)TI_NULLIDX ) {
+										IT::Entry e = IT::NewEntry ( );
+										copyStr ( e.id, buf );
+										e.idxfirstLE = lt.size;
+										if ( librarySignature ( buf, e.iddatatype, e.nparams, e.ptype[0], e.ptype[1] ) ) {
+											e.idtype = IT::F;
+											e.lib = true;
+										}
+										else {
+											copyStr ( e.scope, scope );
+											e.idtype = IT::N;
+										}
+										idx = IT::Add ( it, e );
+									}
+									break;
+								}
+						}
+						addLexema ( lt, LEX_ID, line, pos, idx );
+						break;
 					}
-					else                                               // использование имени
-					{
-						idx = IT::IsId ( it, buf, scope );                // в своей области
-						if ( idx == (int)TI_NULLIDX )
-							idx = IT::IsId ( it, buf, "" );               // среди подпрограмм
-						if ( idx == (int)TI_NULLIDX )                    // не объявлен
-						{
+						 //  целочисленный литерал
+				case INTEGER: {
+						int j = i, len = 0;
+						bool onlyDigits = true;
+						while ( j < size && (isDigit ( text[j] ) || isLetter ( text[j] )) ) {
+							if ( !isDigit ( text[j] ) ) onlyDigits = false;
+							if ( len < 60 ) buf[len] = (char)text[j];
+							len++; j++;
+						}
+						buf[len < 60 ? len : 60] = '\0';
+						if ( !onlyDigits ) throw ERROR_THROW_IN ( 122, line, pos );
+						if ( len > 1 && buf[0] == '0' ) throw ERROR_THROW_IN ( 129, line, pos );
+						if ( len > 10 || (len == 10 && strcmp ( buf, "2147483647" ) > 0) ) throw ERROR_THROW_IN ( 128, line, pos );
+						if ( !check ( fIntLit, buf ) ) throw ERROR_THROW_IN ( 122, line, pos );
+
+						int v = atoi ( buf );
+						int idx = findLiteral ( it, IT::DIGIT, v, nullptr, 0 );
+						if ( idx == (int)TI_NULLIDX ) {
 							IT::Entry e = IT::NewEntry ( );
-							copyStr ( e.id, buf );
-							copyStr ( e.scope, scope );
-							e.idtype = IT::N;
+							e.idtype = IT::L;
+							e.iddatatype = IT::DIGIT;
+							e.value.vint = v;
 							e.idxfirstLE = lt.size;
 							idx = IT::Add ( it, e );
 						}
+						if ( pendingSize >= 0 )                                  // <var тип имя [РАЗМЕР]
+						{
+							it.table[pendingSize].arrsize = v;
+							pendingSize = -1;
+						}
+						addLexema ( lt, LEX_LITERAL, line, pos, idx );
+						i = j;
+						break;
 					}
-					addLexema ( lt, LEX_ID, line, pos, idx );
-				}
-				else throw ERROR_THROW_IN ( 122, line, pos );             // например, заглавные буквы
-				i = j;
-			}
-			// ---- целочисленный литерал ----
-			else if ( isDigit ( c ) ) {
-				int j = i, len = 0;
-				bool onlyDigits = true;
-				while ( j < size && (isDigit ( text[j] ) || isLetter ( text[j] )) ) {
-					if ( !isDigit ( text[j] ) ) onlyDigits = false;
-					if ( len < 60 ) buf[len] = (char)text[j];
-					len++; j++;
-				}
-				buf[len < 60 ? len : 60] = '\0';
-				if ( !onlyDigits ) throw ERROR_THROW_IN ( 122, line, pos );
-				if ( len > 1 && buf[0] == '0' ) throw ERROR_THROW_IN ( 129, line, pos );
-				if ( len > 10 || (len == 10 && strcmp ( buf, "2147483647" ) > 0) ) throw ERROR_THROW_IN ( 128, line, pos );
-				if ( !check ( fIntLit, buf ) ) throw ERROR_THROW_IN ( 122, line, pos );
+							//  символьный литерал 'x' и строковый литерал "..."
+				case QUOTED_LITERAL: {
+						IT::IDDATATYPE type = (c == '\'') ? IT::LETTER : IT::TEXT;
+						int j = i + 1;
+						while ( j < size && text[j] != c && text[j] != IN_CODE_SEP ) j++;
+						if ( j >= size || text[j] != c )                         // нет закрывающей кавычки в строке
+							throw ERROR_THROW_IN ( type == IT::LETTER ? 124 : 125, line, pos );
+						int len = j - i - 1;                                   // длина без кавычек
+						if ( type == IT::LETTER && len != 1 ) throw ERROR_THROW_IN ( 126, line, pos );
+						if ( type == IT::TEXT && len > TI_STR_MAXSIZE ) throw ERROR_THROW_IN ( 127, line, pos );
 
-				int v = atoi ( buf );
-				int idx = findLiteral ( it, IT::DIGIT, v, nullptr, 0 );
-				if ( idx == (int)TI_NULLIDX ) {
-					IT::Entry e = IT::NewEntry ( );
-					e.idtype = IT::L;
-					e.iddatatype = IT::DIGIT;
-					e.value.vint = v;
-					e.idxfirstLE = lt.size;
-					idx = IT::Add ( it, e );
-				}
-				if ( pendingSize >= 0 )                                  // <var тип имя [РАЗМЕР]
-				{
-					it.table[pendingSize].arrsize = v;
-					pendingSize = -1;
-				}
-				addLexema ( lt, LEX_LITERAL, line, pos, idx );
-				i = j;
-			}
-			// ---- символьный литерал 'x' и строковый литерал "..." ----
-			else if ( c == '\'' || c == '"' ) {
-				IT::IDDATATYPE type = (c == '\'') ? IT::LETTER : IT::TEXT;
-				int j = i + 1;
-				while ( j < size && text[j] != c && text[j] != IN_CODE_SEP ) j++;
-				if ( j >= size || text[j] != c )                         // нет закрывающей кавычки в строке
-					throw ERROR_THROW_IN ( type == IT::LETTER ? 124 : 125, line, pos );
-				int len = j - i - 1;                                   // длина без кавычек
-				if ( type == IT::LETTER && len != 1 ) throw ERROR_THROW_IN ( 126, line, pos );
-				if ( type == IT::TEXT && len > TI_STR_MAXSIZE ) throw ERROR_THROW_IN ( 127, line, pos );
+						for ( int k = i + 1; k < j; k++ )
+							if ( !literalChar ( text[k], c ) ) throw ERROR_THROW_IN ( 122, line, pos );
 
-				memcpy ( buf, text + i, len + 2 );                        // вместе с кавычками
-				buf[len + 2] = '\0';
-				if ( !check ( type == IT::LETTER ? fSymLit : fTextLit, buf ) ) throw ERROR_THROW_IN ( 122, line, pos );
-
-				const char* body = (const char*)(text + i + 1);
-				int idx = findLiteral ( it, type, 0, body, len );
-				if ( idx == (int)TI_NULLIDX ) {
-					IT::Entry e = IT::NewEntry ( );
-					e.idtype = IT::L;
-					e.iddatatype = type;
-					e.value.vstr.len = (unsigned char)len;
-					memcpy ( e.value.vstr.str, body, len );
-					e.value.vstr.str[len] = '\0';
-					e.idxfirstLE = lt.size;
-					idx = IT::Add ( it, e );
-				}
-				addLexema ( lt, LEX_LITERAL, line, pos, idx );
-				i = j + 1;
-			}
-			// ---- односимвольные лексемы ----
-			else {
-				buf[0] = (char)c; buf[1] = '\0';
-				const Rule* r = find ( SYMBOLS, sizeof ( SYMBOLS ) / sizeof ( Rule ), buf );
-				if ( !r ) throw ERROR_THROW_IN ( 122, line, pos );          // например, русская буква вне литерала
-				addLexema ( lt, r->lexema, line, pos );
-				if ( r->lexema == LEX_TAGCLOSE ) inHeader = false;
-				if ( r->lexema == LEX_LBRACKET && pendingVar >= 0 &&
-					lt.size >= 2 && lt.table[lt.size - 2].idxTI == pendingVar ) {
-					it.table[pendingVar].idtype = IT::A;               // <var тип имя [ – массив
-					pendingSize = pendingVar;
-				}
-				i++;
+						const char* body = (const char*)(text + i + 1);
+						int idx = findLiteral ( it, type, 0, body, len );
+						if ( idx == (int)TI_NULLIDX ) {
+							IT::Entry e = IT::NewEntry ( );
+							e.idtype = IT::L;
+							e.iddatatype = type;
+							e.value.vstr.len = (unsigned char)len;
+							memcpy ( e.value.vstr.str, body, len );
+							e.value.vstr.str[len] = '\0';
+							e.idxfirstLE = lt.size;
+							idx = IT::Add ( it, e );
+						}
+						addLexema ( lt, LEX_LITERAL, line, pos, idx );
+						i = j + 1;
+						break;
+					}
+								   //  односимвольные лексемы
+				case SYMBOL: {
+						buf[0] = (char)c; buf[1] = '\0';
+						const Rule* r = find ( SYMBOLS, sizeof ( SYMBOLS ) / sizeof ( Rule ), buf );
+						if ( !r ) throw ERROR_THROW_IN ( 122, line, pos );          // например, русская буква вне литерала
+						addLexema ( lt, r->lexema, line, pos );
+						switch ( r->lexema ) {
+							case LEX_TAGCLOSE:
+								inHeader = false;
+								break;
+							case LEX_LBRACKET:
+								if ( pendingVar >= 0 && lt.size >= 2 &&
+									lt.table[lt.size - 2].idxTI == pendingVar ) {
+									it.table[pendingVar].idtype = IT::A;
+									pendingSize = pendingVar;
+								}
+								break;
+							default:
+								break;
+						}
+						i++;
+						break;
+					}
 			}
 
 			// «ожидания» живут ровно одну лексему:

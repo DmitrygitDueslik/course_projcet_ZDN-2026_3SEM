@@ -7,7 +7,6 @@ namespace Parm
 	{
 		return wcsncmp ( s, p, wcslen ( p ) ) == 0;
 	}
-	// разобрать параметр вида -key:имя_файла
 
 	static void takeFile ( const wchar_t* arg, const wchar_t* key, wchar_t* dest, bool& given )
 	{
@@ -26,6 +25,41 @@ namespace Parm
 		given = true;
 	}
 
+	enum ArgumentKind
+	{
+		ARG_IN, ARG_OUT, ARG_LOG, ARG_LEX, ARG_ID,
+		ARG_TRACE, ARG_RPN, ARG_ALL, ARG_UNKNOWN
+	};
+
+	static ArgumentKind argumentKind ( const wchar_t* arg )
+	{
+		if ( arg[0] != L'-' ) return ARG_UNKNOWN;
+
+		switch ( arg[1] ) {
+			case L'i':
+				if ( starts ( arg, PARM_IN ) ) return ARG_IN;
+				if ( wcscmp ( arg, PARM_ID ) == 0 ) return ARG_ID;
+				break;
+			case L'l':
+				if ( starts ( arg, PARM_LOG ) ) return ARG_LOG;
+				if ( wcscmp ( arg, PARM_LEX ) == 0 ) return ARG_LEX;
+				break;
+			case L'o':
+				if ( starts ( arg, PARM_OUT ) ) return ARG_OUT;
+				break;
+			case L't':
+				if ( wcscmp ( arg, PARM_TRACE ) == 0 ) return ARG_TRACE;
+				break;
+			case L'r':
+				if ( wcscmp ( arg, PARM_RPN ) == 0 ) return ARG_RPN;
+				break;
+			case L'a':
+				if ( wcscmp ( arg, PARM_ALL ) == 0 ) return ARG_ALL;
+				break;
+		}
+		return ARG_UNKNOWN;
+	}
+
 	PARM getparm ( int argc, wchar_t* argv[] )
 	{
 		PARM parm;
@@ -38,19 +72,22 @@ namespace Parm
 		for ( int i = 1; i < argc; i++ ) {
 			const wchar_t* arg = argv[i];
 			if ( wcslen ( arg ) >= PARM_MAX_SIZE )throw ERROR_THROW ( 101 );
-			if ( starts ( arg, PARM_IN ) ) takeFile ( arg, PARM_IN, parm.in, gIn );
-			else if ( starts ( arg, PARM_OUT ) ) takeFile ( arg, PARM_OUT, parm.out, gOut );
-			else if ( starts ( arg, PARM_LOG ) ) takeFile ( arg, PARM_LOG, parm.log, gLog );
-			else if ( wcscmp ( arg, PARM_LEX ) == 0 ) takeFlag ( parm.lex, gLex );
-			else if ( wcscmp ( arg, PARM_ID ) == 0 ) takeFlag ( parm.id, gId );
-			else if ( wcscmp ( arg, PARM_TRACE ) == 0 ) takeFlag ( parm.trace, gTrace );
-			else if ( wcscmp ( arg, PARM_RPN ) == 0 ) takeFlag ( parm.rpn, gRpn );
-			else if ( wcscmp ( arg, PARM_ALL ) == 0 ) {
-				if ( gAll ) throw ERROR_THROW ( 103 );
-				gAll = true;
-				parm.lex = parm.id = parm.trace = parm.rpn = true;
+			switch ( argumentKind ( arg ) ) {
+				case ARG_IN:    takeFile ( arg, PARM_IN, parm.in, gIn ); break;
+				case ARG_OUT:   takeFile ( arg, PARM_OUT, parm.out, gOut ); break;
+				case ARG_LOG:   takeFile ( arg, PARM_LOG, parm.log, gLog ); break;
+				case ARG_LEX:   takeFlag ( parm.lex, gLex ); break;
+				case ARG_ID:    takeFlag ( parm.id, gId ); break;
+				case ARG_TRACE: takeFlag ( parm.trace, gTrace ); break;
+				case ARG_RPN:   takeFlag ( parm.rpn, gRpn ); break;
+				case ARG_ALL:
+					if ( gAll ) throw ERROR_THROW ( 103 );
+					gAll = true;
+					parm.lex = parm.id = parm.trace = parm.rpn = true;
+					break;
+				default:
+					throw ERROR_THROW ( 102 );
 			}
-			else throw ERROR_THROW ( 102 );
 		}
 		if ( !gIn )throw ERROR_THROW ( 100 );
 
