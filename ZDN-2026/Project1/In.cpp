@@ -32,20 +32,25 @@ namespace In
 			int code = in.code[uch];
 			sawAnyChar = true;
 
-			if ( code == IN::F ) {
-				delete[] in.text;
-				throw ERROR_THROW_IN ( 111, line, col );
-			}
-
-			if ( code != IN::I ) {
-				if ( in.size >= IN_MAX_LEN_TEXT - 1 ) {
+			int disp = code;
+			switch ( code ) {
+				case IN::F:
 					delete[] in.text;
-					throw ERROR_THROW ( 1 );
-				}
-				in.text[in.size++] = (code == IN::T) ? uch : (unsigned char)code;
+					throw ERROR_THROW_IN ( 111, line, col );
+				case IN::I:
+					in.ignor++;
+					break;
+				case IN::T:
+					disp = uch;
+					[[fallthrough]];
+				default:
+					if ( in.size >= IN_MAX_LEN_TEXT - 1 ) {
+						delete[] in.text;
+						throw ERROR_THROW ( 1 );
+					}
+					in.text[in.size++] = (unsigned char)disp;
+					break;
 			}
-			else
-				in.ignor++;
 
 			if ( uch == IN_CODE_ENDL ) {
 				in.lines++;

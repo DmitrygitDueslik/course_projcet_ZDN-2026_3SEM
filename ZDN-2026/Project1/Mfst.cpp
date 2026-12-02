@@ -166,7 +166,7 @@ namespace MFST
 		return rc;
 	};
 
-	// ---------------- запуск автомата ----------------
+	//  запуск автомата
 
 	bool Mfst::start ( )
 	{
@@ -199,7 +199,7 @@ namespace MFST
 		return rc;
 	};
 
-	// ---------------- вспомогательные функции для печати ----------------
+	// = вспомогательные функции для печати =
 
 	char* Mfst::getCSt ( char* buf )                       // содержимое стека, вершина - первая
 	{
@@ -231,7 +231,9 @@ namespace MFST
 			Error::ERROR err = Error::geterror ( errid );
 			int idx = (lpos < lex.lextable.size) ? lpos : lex.lextable.size - 1;
 			int line = (idx >= 0) ? lex.lextable.table[idx].sn : 0;
-			snprintf ( buf, MFST_DIAGN_MAXSIZE, "%d: строка %d,  %s", err.id, line, err.message );
+			int pos = (idx >= 0) ? lex.lextable.table[idx].pos : 0;
+			snprintf ( buf, MFST_DIAGN_MAXSIZE, "%d: строка %d, позиция %d, %s",
+				err.id, line, pos, err.message );
 		};
 		return buf;
 	};

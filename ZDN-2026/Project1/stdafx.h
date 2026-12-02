@@ -22,3 +22,5 @@
 #include "GRB.h"
 #include "Lex.h"
 #include "Mfst.h"
+#include "Semantic.h"
+#include "PolishNotation.h"

@@ -22,17 +22,17 @@
 
 namespace Error
 {
-    struct ERROR
-    {
-        int id;
-        char message[ERROR_MAXSIZE_MESSAGE];
-        struct in
-        {
-            short line;
-            short col;
-        } inext;
-    };
+	struct ERROR
+	{
+		int id;
+		char message[ERROR_MAXSIZE_MESSAGE];
+		struct in
+		{
+			short line;
+			short col;
+		} inext;
+	};
 
-    ERROR geterror(int id);
-    ERROR geterrorin(int id, int line = -1, int col = -1);
+	ERROR geterror ( int id );
+	ERROR geterrorin ( int id, int line = -1, int col = -1 );
 }

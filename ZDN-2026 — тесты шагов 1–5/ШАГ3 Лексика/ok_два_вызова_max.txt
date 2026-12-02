@@ -1,0 +1,6 @@
+<origin>
+<var digit a = 1>
+<var digit b = 2>
+<show max(a,b)>
+<show max(b,a)>
+</origin>

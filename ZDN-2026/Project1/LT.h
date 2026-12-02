@@ -3,7 +3,7 @@
 #define LT_MAXSIZE       4096         // максимальное количество строк в таблице лексем
 #define LT_TI_NULLIDX    0xffffffff   // нет элемента таблицы идентификаторов
 
-// ---- лексемы ZDN-2026 ----
+//  лексемы ZDN-2026
 #define LEX_TYPE        't'   // digit, letter, logic, text
 #define LEX_ID          'i'   // идентификатор
 #define LEX_LITERAL     'l'   // литерал

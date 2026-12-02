@@ -168,7 +168,7 @@ namespace GRB
 			Rule::Chain ( 1, TS ( '>' ) )
 		)
 	);
-	// ---------------- Rule::Chain ----------------
+	//  Rule::Chain
 
 	Rule::Chain::Chain ( short psize, GRBALPHABET s, ... )
 	{
@@ -189,7 +189,7 @@ namespace GRB
 		return b;
 	}
 
-	// ---------------- Rule ----------------
+	//  Rule
 
 	Rule::Rule ( GRBALPHABET pnn, int piderror, short psize, Chain c, ... )
 	{
@@ -231,7 +231,7 @@ namespace GRB
 		return rc;
 	}
 
-	// ---------------- Greibach ----------------
+	//  Greibach
 
 	Greibach::Greibach ( GRBALPHABET pstartN, GRBALPHABET pstbottomT, short psize, Rule r, ... )
 	{

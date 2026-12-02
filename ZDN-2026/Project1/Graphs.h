@@ -1,7 +1,5 @@
 #pragma once
-// Graphs.h — графы переходов конечных автоматов языка ZDN-2026
-// Формат: <число состояний>, NODE(<число ребер>, RELATION(<символ>, <куда>), ...), ..., NODE()
-// Последний NODE() — конечное (единственное) состояние автомата.
+
 #include "FST.h"
 // строчные латинские буквы (26 шт.)
 #define LETTERS(n) \
@@ -18,85 +16,6 @@
 #define NZDIGITS(n) \
 	FST::RELATION('1', n), FST::RELATION('2', n), FST::RELATION('3', n), FST::RELATION('4', n), FST::RELATION('5', n), FST::RELATION('6', n), \
 	FST::RELATION('7', n), FST::RELATION('8', n), FST::RELATION('9', n)
-// символы внутри символьного литерала (все допустимые, кроме ') (220 шт.)
-#define CHRCHARS(n) \
-	FST::RELATION(' ', n), FST::RELATION('!', n), FST::RELATION('\"', n), FST::RELATION('#', n), FST::RELATION('$', n), FST::RELATION('%', n), \
-	FST::RELATION('&', n), FST::RELATION('(', n), FST::RELATION(')', n), FST::RELATION('*', n), FST::RELATION('+', n), FST::RELATION(',', n), \
-	FST::RELATION('-', n), FST::RELATION('.', n), FST::RELATION('/', n), FST::RELATION('0', n), FST::RELATION('1', n), FST::RELATION('2', n), \
-	FST::RELATION('3', n), FST::RELATION('4', n), FST::RELATION('5', n), FST::RELATION('6', n), FST::RELATION('7', n), FST::RELATION('8', n), \
-	FST::RELATION('9', n), FST::RELATION(':', n), FST::RELATION(';', n), FST::RELATION('<', n), FST::RELATION('=', n), FST::RELATION('>', n), \
-	FST::RELATION('?', n), FST::RELATION('@', n), FST::RELATION('A', n), FST::RELATION('B', n), FST::RELATION('C', n), FST::RELATION('D', n), \
-	FST::RELATION('E', n), FST::RELATION('F', n), FST::RELATION('G', n), FST::RELATION('H', n), FST::RELATION('I', n), FST::RELATION('J', n), \
-	FST::RELATION('K', n), FST::RELATION('L', n), FST::RELATION('M', n), FST::RELATION('N', n), FST::RELATION('O', n), FST::RELATION('P', n), \
-	FST::RELATION('Q', n), FST::RELATION('R', n), FST::RELATION('S', n), FST::RELATION('T', n), FST::RELATION('U', n), FST::RELATION('V', n), \
-	FST::RELATION('W', n), FST::RELATION('X', n), FST::RELATION('Y', n), FST::RELATION('Z', n), FST::RELATION('[', n), FST::RELATION('\\', n), \
-	FST::RELATION(']', n), FST::RELATION('^', n), FST::RELATION('_', n), FST::RELATION('`', n), FST::RELATION('a', n), FST::RELATION('b', n), \
-	FST::RELATION('c', n), FST::RELATION('d', n), FST::RELATION('e', n), FST::RELATION('f', n), FST::RELATION('g', n), FST::RELATION('h', n), \
-	FST::RELATION('i', n), FST::RELATION('j', n), FST::RELATION('k', n), FST::RELATION('l', n), FST::RELATION('m', n), FST::RELATION('n', n), \
-	FST::RELATION('o', n), FST::RELATION('p', n), FST::RELATION('q', n), FST::RELATION('r', n), FST::RELATION('s', n), FST::RELATION('t', n), \
-	FST::RELATION('u', n), FST::RELATION('v', n), FST::RELATION('w', n), FST::RELATION('x', n), FST::RELATION('y', n), FST::RELATION('z', n), \
-	FST::RELATION('{', n), FST::RELATION('}', n), FST::RELATION('~', n), FST::RELATION('\x80', n), FST::RELATION('\x81', n), FST::RELATION('\x82', n), \
-	FST::RELATION('\x83', n), FST::RELATION('\x84', n), FST::RELATION('\x85', n), FST::RELATION('\x86', n), FST::RELATION('\x87', n), FST::RELATION('\x88', n), \
-	FST::RELATION('\x89', n), FST::RELATION('\x8A', n), FST::RELATION('\x8B', n), FST::RELATION('\x8C', n), FST::RELATION('\x8D', n), FST::RELATION('\x8E', n), \
-	FST::RELATION('\x8F', n), FST::RELATION('\x90', n), FST::RELATION('\x91', n), FST::RELATION('\x92', n), FST::RELATION('\x93', n), FST::RELATION('\x94', n), \
-	FST::RELATION('\x95', n), FST::RELATION('\x96', n), FST::RELATION('\x97', n), FST::RELATION('\x99', n), FST::RELATION('\x9A', n), FST::RELATION('\x9B', n), \
-	FST::RELATION('\x9C', n), FST::RELATION('\x9D', n), FST::RELATION('\x9E', n), FST::RELATION('\x9F', n), FST::RELATION('\xA0', n), FST::RELATION('\xA1', n), \
-	FST::RELATION('\xA2', n), FST::RELATION('\xA3', n), FST::RELATION('\xA4', n), FST::RELATION('\xA5', n), FST::RELATION('\xA6', n), FST::RELATION('\xA7', n), \
-	FST::RELATION('\xA8', n), FST::RELATION('\xA9', n), FST::RELATION('\xAA', n), FST::RELATION('\xAB', n), FST::RELATION('\xAC', n), FST::RELATION('\xAD', n), \
-	FST::RELATION('\xAE', n), FST::RELATION('\xAF', n), FST::RELATION('\xB0', n), FST::RELATION('\xB1', n), FST::RELATION('\xB2', n), FST::RELATION('\xB3', n), \
-	FST::RELATION('\xB4', n), FST::RELATION('\xB5', n), FST::RELATION('\xB6', n), FST::RELATION('\xB7', n), FST::RELATION('\xB8', n), FST::RELATION('\xB9', n), \
-	FST::RELATION('\xBA', n), FST::RELATION('\xBB', n), FST::RELATION('\xBC', n), FST::RELATION('\xBD', n), FST::RELATION('\xBE', n), FST::RELATION('\xBF', n), \
-	FST::RELATION('\xC0', n), FST::RELATION('\xC1', n), FST::RELATION('\xC2', n), FST::RELATION('\xC3', n), FST::RELATION('\xC4', n), FST::RELATION('\xC5', n), \
-	FST::RELATION('\xC6', n), FST::RELATION('\xC7', n), FST::RELATION('\xC8', n), FST::RELATION('\xC9', n), FST::RELATION('\xCA', n), FST::RELATION('\xCB', n), \
-	FST::RELATION('\xCC', n), FST::RELATION('\xCD', n), FST::RELATION('\xCE', n), FST::RELATION('\xCF', n), FST::RELATION('\xD0', n), FST::RELATION('\xD1', n), \
-	FST::RELATION('\xD2', n), FST::RELATION('\xD3', n), FST::RELATION('\xD4', n), FST::RELATION('\xD5', n), FST::RELATION('\xD6', n), FST::RELATION('\xD7', n), \
-	FST::RELATION('\xD8', n), FST::RELATION('\xD9', n), FST::RELATION('\xDA', n), FST::RELATION('\xDB', n), FST::RELATION('\xDC', n), FST::RELATION('\xDD', n), \
-	FST::RELATION('\xDE', n), FST::RELATION('\xDF', n), FST::RELATION('\xE0', n), FST::RELATION('\xE1', n), FST::RELATION('\xE2', n), FST::RELATION('\xE3', n), \
-	FST::RELATION('\xE4', n), FST::RELATION('\xE5', n), FST::RELATION('\xE6', n), FST::RELATION('\xE7', n), FST::RELATION('\xE8', n), FST::RELATION('\xE9', n), \
-	FST::RELATION('\xEA', n), FST::RELATION('\xEB', n), FST::RELATION('\xEC', n), FST::RELATION('\xED', n), FST::RELATION('\xEE', n), FST::RELATION('\xEF', n), \
-	FST::RELATION('\xF0', n), FST::RELATION('\xF1', n), FST::RELATION('\xF2', n), FST::RELATION('\xF3', n), FST::RELATION('\xF4', n), FST::RELATION('\xF5', n), \
-	FST::RELATION('\xF6', n), FST::RELATION('\xF7', n), FST::RELATION('\xF8', n), FST::RELATION('\xF9', n), FST::RELATION('\xFA', n), FST::RELATION('\xFB', n), \
-	FST::RELATION('\xFC', n), FST::RELATION('\xFD', n), FST::RELATION('\xFE', n), FST::RELATION('\xFF', n)
-// символы внутри строкового литерала (все допустимые, кроме ") (220 шт.)
-#define STRCHARS(n) \
-	FST::RELATION(' ', n), FST::RELATION('!', n), FST::RELATION('#', n), FST::RELATION('$', n), FST::RELATION('%', n), FST::RELATION('&', n), \
-	FST::RELATION('\'', n), FST::RELATION('(', n), FST::RELATION(')', n), FST::RELATION('*', n), FST::RELATION('+', n), FST::RELATION(',', n), \
-	FST::RELATION('-', n), FST::RELATION('.', n), FST::RELATION('/', n), FST::RELATION('0', n), FST::RELATION('1', n), FST::RELATION('2', n), \
-	FST::RELATION('3', n), FST::RELATION('4', n), FST::RELATION('5', n), FST::RELATION('6', n), FST::RELATION('7', n), FST::RELATION('8', n), \
-	FST::RELATION('9', n), FST::RELATION(':', n), FST::RELATION(';', n), FST::RELATION('<', n), FST::RELATION('=', n), FST::RELATION('>', n), \
-	FST::RELATION('?', n), FST::RELATION('@', n), FST::RELATION('A', n), FST::RELATION('B', n), FST::RELATION('C', n), FST::RELATION('D', n), \
-	FST::RELATION('E', n), FST::RELATION('F', n), FST::RELATION('G', n), FST::RELATION('H', n), FST::RELATION('I', n), FST::RELATION('J', n), \
-	FST::RELATION('K', n), FST::RELATION('L', n), FST::RELATION('M', n), FST::RELATION('N', n), FST::RELATION('O', n), FST::RELATION('P', n), \
-	FST::RELATION('Q', n), FST::RELATION('R', n), FST::RELATION('S', n), FST::RELATION('T', n), FST::RELATION('U', n), FST::RELATION('V', n), \
-	FST::RELATION('W', n), FST::RELATION('X', n), FST::RELATION('Y', n), FST::RELATION('Z', n), FST::RELATION('[', n), FST::RELATION('\\', n), \
-	FST::RELATION(']', n), FST::RELATION('^', n), FST::RELATION('_', n), FST::RELATION('`', n), FST::RELATION('a', n), FST::RELATION('b', n), \
-	FST::RELATION('c', n), FST::RELATION('d', n), FST::RELATION('e', n), FST::RELATION('f', n), FST::RELATION('g', n), FST::RELATION('h', n), \
-	FST::RELATION('i', n), FST::RELATION('j', n), FST::RELATION('k', n), FST::RELATION('l', n), FST::RELATION('m', n), FST::RELATION('n', n), \
-	FST::RELATION('o', n), FST::RELATION('p', n), FST::RELATION('q', n), FST::RELATION('r', n), FST::RELATION('s', n), FST::RELATION('t', n), \
-	FST::RELATION('u', n), FST::RELATION('v', n), FST::RELATION('w', n), FST::RELATION('x', n), FST::RELATION('y', n), FST::RELATION('z', n), \
-	FST::RELATION('{', n), FST::RELATION('}', n), FST::RELATION('~', n), FST::RELATION('\x80', n), FST::RELATION('\x81', n), FST::RELATION('\x82', n), \
-	FST::RELATION('\x83', n), FST::RELATION('\x84', n), FST::RELATION('\x85', n), FST::RELATION('\x86', n), FST::RELATION('\x87', n), FST::RELATION('\x88', n), \
-	FST::RELATION('\x89', n), FST::RELATION('\x8A', n), FST::RELATION('\x8B', n), FST::RELATION('\x8C', n), FST::RELATION('\x8D', n), FST::RELATION('\x8E', n), \
-	FST::RELATION('\x8F', n), FST::RELATION('\x90', n), FST::RELATION('\x91', n), FST::RELATION('\x92', n), FST::RELATION('\x93', n), FST::RELATION('\x94', n), \
-	FST::RELATION('\x95', n), FST::RELATION('\x96', n), FST::RELATION('\x97', n), FST::RELATION('\x99', n), FST::RELATION('\x9A', n), FST::RELATION('\x9B', n), \
-	FST::RELATION('\x9C', n), FST::RELATION('\x9D', n), FST::RELATION('\x9E', n), FST::RELATION('\x9F', n), FST::RELATION('\xA0', n), FST::RELATION('\xA1', n), \
-	FST::RELATION('\xA2', n), FST::RELATION('\xA3', n), FST::RELATION('\xA4', n), FST::RELATION('\xA5', n), FST::RELATION('\xA6', n), FST::RELATION('\xA7', n), \
-	FST::RELATION('\xA8', n), FST::RELATION('\xA9', n), FST::RELATION('\xAA', n), FST::RELATION('\xAB', n), FST::RELATION('\xAC', n), FST::RELATION('\xAD', n), \
-	FST::RELATION('\xAE', n), FST::RELATION('\xAF', n), FST::RELATION('\xB0', n), FST::RELATION('\xB1', n), FST::RELATION('\xB2', n), FST::RELATION('\xB3', n), \
-	FST::RELATION('\xB4', n), FST::RELATION('\xB5', n), FST::RELATION('\xB6', n), FST::RELATION('\xB7', n), FST::RELATION('\xB8', n), FST::RELATION('\xB9', n), \
-	FST::RELATION('\xBA', n), FST::RELATION('\xBB', n), FST::RELATION('\xBC', n), FST::RELATION('\xBD', n), FST::RELATION('\xBE', n), FST::RELATION('\xBF', n), \
-	FST::RELATION('\xC0', n), FST::RELATION('\xC1', n), FST::RELATION('\xC2', n), FST::RELATION('\xC3', n), FST::RELATION('\xC4', n), FST::RELATION('\xC5', n), \
-	FST::RELATION('\xC6', n), FST::RELATION('\xC7', n), FST::RELATION('\xC8', n), FST::RELATION('\xC9', n), FST::RELATION('\xCA', n), FST::RELATION('\xCB', n), \
-	FST::RELATION('\xCC', n), FST::RELATION('\xCD', n), FST::RELATION('\xCE', n), FST::RELATION('\xCF', n), FST::RELATION('\xD0', n), FST::RELATION('\xD1', n), \
-	FST::RELATION('\xD2', n), FST::RELATION('\xD3', n), FST::RELATION('\xD4', n), FST::RELATION('\xD5', n), FST::RELATION('\xD6', n), FST::RELATION('\xD7', n), \
-	FST::RELATION('\xD8', n), FST::RELATION('\xD9', n), FST::RELATION('\xDA', n), FST::RELATION('\xDB', n), FST::RELATION('\xDC', n), FST::RELATION('\xDD', n), \
-	FST::RELATION('\xDE', n), FST::RELATION('\xDF', n), FST::RELATION('\xE0', n), FST::RELATION('\xE1', n), FST::RELATION('\xE2', n), FST::RELATION('\xE3', n), \
-	FST::RELATION('\xE4', n), FST::RELATION('\xE5', n), FST::RELATION('\xE6', n), FST::RELATION('\xE7', n), FST::RELATION('\xE8', n), FST::RELATION('\xE9', n), \
-	FST::RELATION('\xEA', n), FST::RELATION('\xEB', n), FST::RELATION('\xEC', n), FST::RELATION('\xED', n), FST::RELATION('\xEE', n), FST::RELATION('\xEF', n), \
-	FST::RELATION('\xF0', n), FST::RELATION('\xF1', n), FST::RELATION('\xF2', n), FST::RELATION('\xF3', n), FST::RELATION('\xF4', n), FST::RELATION('\xF5', n), \
-	FST::RELATION('\xF6', n), FST::RELATION('\xF7', n), FST::RELATION('\xF8', n), FST::RELATION('\xF9', n), FST::RELATION('\xFA', n), FST::RELATION('\xFB', n), \
-	FST::RELATION('\xFC', n), FST::RELATION('\xFD', n), FST::RELATION('\xFE', n), FST::RELATION('\xFF', n)
-
 // ---------- типы данных ----------
 // digit
 #define FST_DIGIT 6, \
@@ -434,23 +353,6 @@
 #define FST_INTLIT 3, \
 	FST::NODE(19, FST::RELATION('0', 2), NZDIGITS(1), NZDIGITS(2)), \
 	FST::NODE(20, DIGITS(1), DIGITS(2)), \
-	FST::NODE()
-
-// ---------- символьный литерал: ' символ ' ----------
-// Не используется: узел из 220 символов строится в GraphsInit.cpp (fSymLit)
-#define FST_SYMLIT 4, \
-	FST::NODE(1, FST::RELATION('\'', 1)), \
-	FST::NODE(220, CHRCHARS(2)), \
-	FST::NODE(1, FST::RELATION('\'', 3)), \
-	FST::NODE()
-
-// ---------- строковый литерал: " { символ } " ----------
-// 0 --"--> 1;  1 --символ--> 1 или 2;  1 --"--> 3 (пустая строка);  2 --"--> 3;  3 — конечное
-// Не используется: узел из 441 символа строится в GraphsInit.cpp (fTextLit)
-#define FST_TEXTLIT 4, \
-	FST::NODE(1, FST::RELATION('\"', 1)), \
-	FST::NODE(441, STRCHARS(1), STRCHARS(2), FST::RELATION('\"', 3)), \
-	FST::NODE(1, FST::RELATION('\"', 3)), \
 	FST::NODE()
 
 // ---------- границы инструкции, разделители и знаки операций ----------

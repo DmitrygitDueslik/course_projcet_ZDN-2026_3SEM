@@ -159,17 +159,33 @@ namespace Log
 				<< std::setw ( 13 ) << kinds[e.idtype]
 				<< std::setw ( 8 ) << types[e.iddatatype]
 				<< std::setw ( 8 ) << e.idxfirstLE;
-			if ( e.idtype == IT::L ) {
-				if ( e.iddatatype == IT::DIGIT )       log.stream << e.value.vint;
-				else if ( e.iddatatype == IT::LOGIC )  log.stream << (e.value.vint ? "true" : "false");
-				else if ( e.iddatatype == IT::LETTER ) log.stream << "'" << e.value.vstr.str << "'";
-				else                                 log.stream << "\"" << e.value.vstr.str << "\"";
-			}
-			else if ( e.idtype == IT::A )
-				log.stream << "размер " << e.arrsize;
-			else if ( e.idtype == IT::F || e.idtype == IT::R ) {
-				log.stream << "параметров " << e.nparams;
-				if ( e.lib ) log.stream << ", библиотека";
+			switch ( e.idtype ) {
+				case IT::L:
+					switch ( e.iddatatype ) {
+						case IT::DIGIT:
+							log.stream << e.value.vint;
+							break;
+						case IT::LOGIC:
+							log.stream << (e.value.vint ? "true" : "false");
+							break;
+						case IT::LETTER:
+							log.stream << "'" << e.value.vstr.str << "'";
+							break;
+						default:
+							log.stream << "\"" << e.value.vstr.str << "\"";
+							break;
+					}
+					break;
+				case IT::A:
+					log.stream << "размер " << e.arrsize;
+					break;
+				case IT::F:
+				case IT::R:
+					log.stream << "параметров " << e.nparams;
+					if ( e.lib ) log.stream << ", библиотека";
+					break;
+				default:
+					break;
 			}
 			log.stream << std::endl;
 		}

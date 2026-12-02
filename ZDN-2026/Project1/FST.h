@@ -21,7 +21,6 @@ namespace FST
 			short n,
 			RELATION rel, ...
 		);
-		NODE ( short n, RELATION* relArray );
 	};
 
 	struct FST
@@ -36,7 +35,6 @@ namespace FST
 			short ns,
 			NODE n, ...
 		);
-		FST ( );
 	};
 	bool execute (
 		FST& fst
