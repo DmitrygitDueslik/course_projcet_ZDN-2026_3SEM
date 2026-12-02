@@ -1,0 +1,47 @@
+[33mcommit 4ce3f0731c65af3ec6ae5badb30309240d49ffdd[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;31morigin/master[m[33m)[m
+Author: Dmitry <dmitrygitziraynov@gmail.com>
+Date:   Thu Dec 3 00:02:43 2026 +0100
+
+    Записки
+
+[33mcommit 6b7e9c74bff5b7f07868e65cde511844635f8bfd[m
+Author: Dmitry <dmitrygitziraynov@gmail.com>
+Date:   Wed Dec 2 23:59:28 2026 +0100
+
+    Семантика
+
+[33mcommit c6deedad8ebcd421ecf256f63abefb7a715d0b63[m
+Author: Dmitry <dmitrygitziraynov@gmail.com>
+Date:   Wed Dec 2 23:57:12 2026 +0100
+
+    Семантика
+
+[33mcommit 5848a3f7ce8a8b6c10c61408b5a0a8905cf655b9[m
+Author: Dmitry <dmitrygitziraynov@gmail.com>
+Date:   Fri Nov 13 21:18:57 2026 +0100
+
+    Сохранение 3,Синтактический анализ
+
+[33mcommit 88804e68e9fa0c1b24784e5f97b78741cfe308ea[m
+Author: Dmitry <dmitrygitziraynov@gmail.com>
+Date:   Fri Nov 13 01:37:47 2026 +0100
+
+    Сохранение 2,Лексический анализ(И часть другого)
+
+[33mcommit 6b01d3f9f3421d3e74a0fde8d63b99821889ce4e[m
+Author: Dmitry <dmitrygitziraynov@gmail.com>
+Date:   Tue Nov 10 12:59:04 2026 +0300
+
+    Сохранение 1,Лексический анализ
+
+[33mcommit cbfeb976c3ff2c30950392f9546903be9ad41acd[m[33m ([m[1;31morigin/main[m[33m)[m
+Author: DueSlik <dmitrygitziraynov@gmail.com>
+Date:   Tue Nov 10 12:54:32 2026 +0300
+
+    Update README.md
+
+[33mcommit 847f312bfc4ab27b67d130aa35999ca769dc01d1[m
+Author: DueSlik <dmitrygitziraynov@gmail.com>
+Date:   Tue Nov 10 12:34:59 2026 +0300
+
+    Initial commit
