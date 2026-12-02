@@ -1,4 +1,0 @@
-<origin>
-<var digit a = 1>
-<show a>
-</origin>

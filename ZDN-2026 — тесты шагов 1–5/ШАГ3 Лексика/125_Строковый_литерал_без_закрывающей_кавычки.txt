@@ -1,3 +1,0 @@
-<origin>
-  <showline "abc>
-</origin>

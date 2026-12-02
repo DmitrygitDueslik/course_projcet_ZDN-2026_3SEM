@@ -1,5 +1,0 @@
-<origin>
-<show 'ß'>
-<show "">
-<show "ßÁ">
-</origin>

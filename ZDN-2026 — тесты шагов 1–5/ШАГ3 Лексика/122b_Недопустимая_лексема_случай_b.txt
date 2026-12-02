@@ -1,3 +1,0 @@
-<origin>
-  <var digit x = 5!>
-</origin>
