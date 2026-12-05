@@ -5,6 +5,35 @@ namespace Lexer
 {
 	static char EMPTY[] = "";
 
+	// Готовые переходы хранятся статически и передаются узлу по указателю.
+	static FST::RELATION letterTransitions[] = { CHRCHARS ( 2 ) };
+	static FST::RELATION textTransitions[] = {
+		STRCHARS ( 1 ), FST::RELATION ( '"', 2 )
+	};
+	static_assert (sizeof letterTransitions / sizeof letterTransitions[0] == 220);
+	static_assert (sizeof textTransitions / sizeof textTransitions[0] == 221);
+
+	static FST::NODE literalNode ( short count, FST::RELATION* transitions )
+	{
+		FST::NODE node;
+		node.n_relation = count;
+		node.relations = transitions;
+		return node;
+	}
+
+	static FST::FST fLetterLiteral ( EMPTY, 4,
+		FST::NODE ( 1, FST::RELATION ( '\'', 1 ) ),
+		literalNode ( 220, letterTransitions ),
+		FST::NODE ( 1, FST::RELATION ( '\'', 3 ) ),
+		FST::NODE ( )
+	);
+
+	static FST::FST fTextLiteral ( EMPTY, 3,
+		FST::NODE ( 1, FST::RELATION ( '"', 1 ) ),
+		literalNode ( 221, textTransitions ),
+		FST::NODE ( )
+	);
+
 	//  конечные автоматы
 	static FST::FST fDigit ( EMPTY, FST_DIGIT ), fLetter ( EMPTY, FST_LETTER ),
 		fLogic ( EMPTY, FST_LOGIC ), fText ( EMPTY, FST_TEXT ),
@@ -177,12 +206,6 @@ namespace Lexer
 		if ( isDigit ( c ) ) return INTEGER;
 		if ( c == '\'' || c == '"' ) return QUOTED_LITERAL;
 		return SYMBOL;
-	}
-
-	static bool literalChar ( unsigned char c, unsigned char quote )
-	{
-		return c != quote && c != IN_CODE_SEP &&
-			((c >= 0x20 && c <= 0x7E) || (c >= 0x80 && c != 0x98));
 	}
 
 	// одинаковые литералы хранятся один раз
@@ -438,8 +461,10 @@ namespace Lexer
 						if ( type == IT::LETTER && len != 1 ) throw ERROR_THROW_IN ( 126, line, pos );
 						if ( type == IT::TEXT && len > TI_STR_MAXSIZE ) throw ERROR_THROW_IN ( 127, line, pos );
 
-						for ( int k = i + 1; k < j; k++ )
-							if ( !literalChar ( text[k], c ) ) throw ERROR_THROW_IN ( 122, line, pos );
+						memcpy ( buf, text + i, len + 2 );
+						buf[len + 2] = '\0';
+						if ( !check ( type == IT::LETTER ? fLetterLiteral : fTextLiteral, buf ) )
+							throw ERROR_THROW_IN ( 122, line, pos );
 
 						const char* body = (const char*)(text + i + 1);
 						int idx = findLiteral ( it, type, 0, body, len );
