@@ -151,6 +151,7 @@
     <ClCompile Include="Mfst.cpp" />
     <ClCompile Include="Parm.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="PolishNotation.cpp" />
     <ClCompile Include="Semantic.cpp" />
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>

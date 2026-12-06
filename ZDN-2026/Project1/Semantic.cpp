@@ -1,28 +1,28 @@
 #include "stdafx.h"
 #include "Semantic.h"
 
-#define SEM_MAX_DEPTH 32 //loop choose
-#define SEM_MAX_WHEN 256 //vetki when v odnom choose
+#define SEM_MAX_DEPTH   32      // наибольшая вложенность loop и choose
+#define SEM_MAX_WHEN    256     // наибольшее количество ветвей when в одном choose
 
 namespace Semantic
 {
-	static LT::LexTable* lt;
-	static IT::IdTable* it;
-	static int pos;
+	static LT::LexTable* lt;            // таблица лексем
+	static IT::IdTable* it;            // таблица идентификаторов
+	static int pos;                     // текущая позиция в таблице лексем
 
-	struct Value
+	struct Value                        // результат проверки выражения
 	{
-		IT::IDDATATYPE type;
-		bool isLiteral;
-		int literal; //  значение (для проверок 317 и 322)
+		IT::IDDATATYPE type;            // тип значения
+		bool isLiteral;                 // выражение – один целый литерал
+		int  literal;                   // его значение (для проверок 317 и 322)
 	};
 
-	static char lex ( int k )// лексема в позиции k ('$' – за концом)
+	static char lex ( int k )                       // лексема в позиции k ('$' – за концом)
 	{
 		return (k < lt->size) ? lt->table[k].lexema[0] : '$';
 	}
 
-	static IT::Entry& id ( int k )
+	static IT::Entry& id ( int k )                  // строка ТИ для лексемы i или l в позиции k
 	{
 		return it->table[lt->table[k].idxTI];
 	}
@@ -42,13 +42,12 @@ namespace Semantic
 		return v;
 	}
 
-	static int skipTo ( int k, char lexema )// позиция после ближайшей лексемы lexema
+	static int skipTo ( int k, char lexema )        // позиция после ближайшей лексемы lexema
 	{
-		while ( k < lt->size && lex ( k ) != lexema )k++;
+		while ( k < lt->size && lex ( k ) != lexema ) k++;
 		return k + 1;
 	}
 
-	// Проверяет имя переменной, массива или параметра
 	static bool redeclared ( int idx )
 	{
 		IT::Entry& e = it->table[idx];
@@ -66,7 +65,7 @@ namespace Semantic
 		}
 		return false;
 	}
-	//Проверяет имя объявляемой функции или процедуры
+
 	static bool redefined ( int idx )
 	{
 		IT::Entry& e = it->table[idx];
@@ -78,25 +77,25 @@ namespace Semantic
 		}
 		return false;
 	}
-	//   or  <  and  <  сравнения  <  + -  <  * / %  <  not  <  ( ) [ ]
 
+	//   or  <  and  <  сравнения  <  + -  <  * / %  <  not  <  ( ) [ ]
 	static Value expression ( );
 
-	static void checkIndex ( IT::Entry& arr )
+	static void checkIndex ( IT::Entry& arr )       // pos – на лексеме после '['
 	{
 		int k = pos;
 		Value index = expression ( );
-		if ( index.type != IT::DIGIT )error ( 321, k );
-
-		if ( index.isLiteral && index.literal >= arr.arrsize )error ( 322, k );
-		pos++;
+		if ( index.type != IT::DIGIT ) error ( 321, k );                   // индекс не digit
+		if ( index.isLiteral && index.literal >= arr.arrsize ) error ( 322, k );   // вне границ
+		pos++;                                                             // ']'
 	}
 
+	// вызов подпрограммы: k – позиция имени, pos – на лексеме после '('
 	static void checkCall ( int k )
 	{
 		IT::Entry& f = id ( k );
-		int n = 0;
-		if ( lex ( pos ) == LEX_RIGHTHESIS )pos++;
+		int n = 0;                                  // количество аргументов
+		if ( lex ( pos ) == LEX_RIGHTHESIS ) pos++;
 		else
 			while ( true ) {
 				int a = pos;
@@ -109,24 +108,21 @@ namespace Semantic
 				}
 				else {
 					Value v = expression ( );
-					if ( n < f.nparams && n < TI_MAX_PARAMS && v.type != f.ptype[n] )
-						error ( 315, a );
+					if ( n < f.nparams && n < TI_MAX_PARAMS && v.type != f.ptype[n] ) error ( 315, a );
 				}
 				n++;
-				if ( lex ( pos ) == LEX_COMMA ) {
-					pos++;
-					continue;
-				}
-				pos++;
+				if ( lex ( pos ) == LEX_COMMA ) { pos++; continue; }
+				pos++;                              // ')'
 				break;
 			}
-		if ( n != f.nparams )error ( 314, k );
+		if ( n != f.nparams ) error ( 314, k );     // неверное количество аргументов
 	}
 
 	static Value primary ( )
 	{
 		int k = pos;
 		char c = lex ( k );
+
 		switch ( c ) {
 			case LEX_LITERAL: {
 					pos++;
@@ -140,44 +136,45 @@ namespace Semantic
 			case LEX_LEFTHESIS: {
 					pos++;
 					Value v = expression ( );
-					pos++;
+					pos++; // закрывающая скобка
 					return v;
 				}
 			default:
-				break;
+				break; // имя обрабатывается следующим switch
 		}
 
+		// идентификатор
 		IT::Entry& e = id ( k );
 		char next = lex ( k + 1 );
 		switch ( e.idtype ) {
-			case IT::N:
+			case IT::N:                             // не объявлен
 				error ( next == LEX_LEFTHESIS ? 305 : 304, k );
-			case IT::R:
+			case IT::R:                             // процедура в выражении
 				error ( 326, k );
-			case IT::F:
-				if ( next != LEX_LEFTHESIS )error ( 314, k );
+			case IT::F:                             // вызов функции
+				if ( next != LEX_LEFTHESIS ) error ( 314, k );
 				pos = k + 2;
 				checkCall ( k );
 				return make ( e.iddatatype );
-			case IT::A:
-				if ( next != LEX_LBRACKET )error ( 323, k );
+			case IT::A:                             // элемент массива
+				if ( next != LEX_LBRACKET ) error ( 323, k );
 				pos = k + 2;
 				checkIndex ( e );
 				return make ( e.iddatatype );
-			default:
-				if ( next == LEX_LBRACKET )error ( 320, k );
-				if ( next == LEX_LEFTHESIS )error ( 305, k );
+			default:                                // переменная или параметр
+				if ( next == LEX_LBRACKET ) error ( 320, k );
+				if ( next == LEX_LEFTHESIS ) error ( 305, k );
 				pos = k + 1;
 				return make ( e.iddatatype );
 		}
 	}
 
-	static Value unary ( )							// not
+	static Value unary ( )                          // not
 	{
 		if ( lex ( pos ) == LEX_NOT ) {
 			int k = pos++;
 			Value v = unary ( );
-			if ( v.type != IT::LOGIC )error ( 309, k );
+			if ( v.type != IT::LOGIC ) error ( 309, k );
 			return make ( IT::LOGIC );
 		}
 		return primary ( );
@@ -254,44 +251,43 @@ namespace Semantic
 		return v;
 	}
 
-	//  инструкции
-
+	// ---------------- инструкции ----------------
 	void Analyze ( LT::LexTable& lextable, IT::IdTable& idtable )
 	{
 		lt = &lextable;
 		it = &idtable;
 		pos = 0;
 
-		int origins = 0;
-		int func = -1;
+		int origins = 0;                    // количество блоков <origin>
+		int func = -1;                      // строка ТИ текущей функции (-1 – не в функции)
+		bool hasGive = false;               // в текущей функции встретился <give>
 
-		bool hasGive = false;
-
-		int loops[SEM_MAX_DEPTH];
+		int loops[SEM_MAX_DEPTH];           // счетчики вложенных циклов loop
 		int nloops = 0;
 
-		struct Choose
+		struct Choose                       // открытый оператор choose
 		{
-			IT::IDDATATYPE type;
-			int nwhen;
-			int when[SEM_MAX_WHEN];
+			IT::IDDATATYPE type;            // тип выражения choose
+			int nwhen;                      // количество ветвей when
+			int when[SEM_MAX_WHEN];         // строки ТИ значений when
 		};
 		static Choose chooses[SEM_MAX_DEPTH];
 		int nchooses = 0;
 
 		while ( pos < lt->size ) {
 			char c = lex ( pos );
-			if ( c != LEX_TAGOPEN ) {
+
+			if ( c != LEX_TAGOPEN ) {                       // закрывающие лексемы
 				switch ( c ) {
 					case LEX_END_UNIT:
-						if ( !hasGive )error ( 313, it->table[func].idxfirstLE );
+						if ( !hasGive ) error ( 313, it->table[func].idxfirstLE );
 						func = -1;
 						break;
 					case LEX_END_LOOP:
-						if ( nloops > 0 )nloops--;
+						if ( nloops > 0 ) nloops--;
 						break;
 					case LEX_END_CHOOSE:
-						if ( nchooses > 0 )nchooses--;
+						if ( nchooses > 0 ) nchooses--;
 						break;
 					default:
 						break;
@@ -300,18 +296,18 @@ namespace Semantic
 				continue;
 			}
 
-			int k = pos + 1;
+			int k = pos + 1;                                // ключевое слово после '<'
 			switch ( lex ( k ) ) {
-				case LEX_UNIT:
-				case LEX_ACT:
+				case LEX_UNIT:                              // <unit тип имя [: параметры]>
+				case LEX_ACT:                               // <act имя [: параметры]>
 					{
-						int n = (lex ( k ) == LEX_UNIT) ? k + 2 : k + 1;
+						int n = (lex ( k ) == LEX_UNIT) ? k + 2 : k + 1;   // позиция имени
 						int idx = lt->table[n].idxTI;
-						if ( redefined ( idx ) )error ( 303, n );
-						if ( it->table[idx].nparams > TI_MAX_PARAMS )error ( 316, n );
+						if ( redefined ( idx ) ) error ( 303, n );
+						if ( it->table[idx].nparams > TI_MAX_PARAMS ) error ( 316, n );
 						pos = n + 1;
-						while ( lex ( pos ) != LEX_TAGCLOSE ) {
-							if ( lex ( pos ) == LEX_ID && redeclared ( lt->table[pos].idxTI ) )error ( 302, pos );
+						while ( lex ( pos ) != LEX_TAGCLOSE ) {  // параметры: повторные имена
+							if ( lex ( pos ) == LEX_ID && redeclared ( lt->table[pos].idxTI ) ) error ( 302, pos );
 							pos++;
 						}
 						pos++;
@@ -319,82 +315,81 @@ namespace Semantic
 						break;
 					}
 
-				case LEX_ORIGIN:
-					if ( ++origins > 1 )error ( 301, k );
+				case LEX_ORIGIN:                            // <origin>
+					if ( ++origins > 1 ) error ( 301, k );
 					pos = k + 2;
 					break;
 
-				case LEX_VAR:
+				case LEX_VAR:                               // <var тип имя [= выражение | [размер]]>
 					{
 						int n = k + 2;
 						IT::Entry& e = id ( n );
-						if ( redeclared ( lt->table[n].idxTI ) )error ( 302, n );
-
+						if ( redeclared ( lt->table[n].idxTI ) ) error ( 302, n );
 						if ( e.idtype == IT::A ) {
-							if ( e.iddatatype == IT::TEXT )	error ( 319, k + 1 );
-							if ( e.arrsize < 1 || e.arrsize>1000 )error ( 318, n + 2 );
+							if ( e.iddatatype == IT::TEXT ) error ( 319, k + 1 );        // массив text
+							if ( e.arrsize < 1 || e.arrsize > 1000 ) error ( 318, n + 2 );
 							pos = skipTo ( n, LEX_TAGCLOSE );
 						}
-
 						else if ( lex ( n + 1 ) == LEX_ASSIGN ) {
 							pos = n + 2;
 							Value v = expression ( );
-							if ( v.type != e.iddatatype )error ( 306, n + 1 );
-							pos++;
+							if ( v.type != e.iddatatype ) error ( 306, n + 1 );
+							pos++;                                                       // '>'
 						}
 						else pos = n + 2;
 						break;
 					}
 
-				case LEX_SET:
-				case LEX_ASK:
+				case LEX_SET:                               // <set имя[индекс] = выражение>
+				case LEX_ASK:                               // <ask имя[индекс]>
 					{
 						bool isAsk = (lex ( k ) == LEX_ASK);
 						int n = k + 1;
 						IT::Entry& e = id ( n );
 						int idx = lt->table[n].idxTI;
-						if ( e.idtype == IT::N )error ( 304, n );
-						for ( int j = 0; j < nloops; j++ ) {
-							if ( loops[j] == idx )error ( 330, n );
-						}
+						if ( e.idtype == IT::N ) error ( 304, n );
+						for ( int j = 0; j < nloops; j++ )
+							if ( loops[j] == idx ) error ( 330, n );                     // счетчик loop
 						switch ( e.idtype ) {
 							case IT::A:
-								if ( lex ( n + 1 ) != LEX_LBRACKET )error ( isAsk ? 324 : 323, n );
+								if ( lex ( n + 1 ) != LEX_LBRACKET ) error ( isAsk ? 324 : 323, n );
 								pos = n + 2;
 								checkIndex ( e );
 								break;
 							case IT::V:
 							case IT::P:
-								if ( lex ( n + 1 ) == LEX_LBRACKET )error ( 320, n );
+								if ( lex ( n + 1 ) == LEX_LBRACKET ) error ( 320, n );
 								pos = n + 1;
 								break;
 							default:
 								error ( isAsk ? 324 : 306, n );
 								break;
 						}
-
 						if ( isAsk ) {
-							if ( e.iddatatype == IT::LOGIC )error ( 324, n );
-							pos++;
+							if ( e.iddatatype == IT::LOGIC ) error ( 324, n );           // logic не вводится
+							pos++;                                                       // '>'
 						}
 						else {
-							int a = pos++;
+							int a = pos++;                                               // '='
 							Value v = expression ( );
-							if ( v.type != e.iddatatype )error ( 306, a );
-							pos++;
+							if ( v.type != e.iddatatype ) error ( 306, a );
+							pos++;                                                       // '>'
 						}
 						break;
 					}
-				case LEX_RUN: {
+
+				case LEX_RUN:                               // <run имя(аргументы)>
+					{
 						int n = k + 1;
 						IT::Entry& e = id ( n );
-						if ( e.idtype == IT::F )error ( 327, n );
-						if ( e.idtype != IT::R )error ( 305, n );
+						if ( e.idtype == IT::F ) error ( 327, n );                       // run для функции
+						if ( e.idtype != IT::R ) error ( 305, n );
 						pos = n + 2;
 						checkCall ( n );
-						pos++;
+						pos++;                                                           // '>'
 						break;
 					}
+
 				case LEX_SPIN:                              // <spin условие>
 				case LEX_CHECK:                             // <check условие>
 					{
@@ -404,31 +399,31 @@ namespace Semantic
 						pos++;                                                           // '>'
 						break;
 					}
-				case LEX_LOOP:
+
+				case LEX_LOOP:                              // <loop счетчик from выражение to выражение>
 					{
 						int n = k + 1;
 						IT::Entry& e = id ( n );
-						if ( e.idtype == IT::N )error ( 304, n );
-						if ( e.idtype != IT::V && e.idtype != IT::P || e.iddatatype != IT::DIGIT )error ( 328, n );
-						for ( int j = 0; j < nloops; j++ ) {
-							if ( loops[j] == lt->table[n].idxTI )error ( 330, n );
-						}
-						pos = n + 2;
+						if ( e.idtype == IT::N ) error ( 304, n );
+						if ( (e.idtype != IT::V && e.idtype != IT::P) || e.iddatatype != IT::DIGIT ) error ( 328, n );
+						for ( int j = 0; j < nloops; j++ )                               // счетчик внешнего loop
+							if ( loops[j] == lt->table[n].idxTI ) error ( 330, n );
+						pos = n + 2;                                                     // после from
 						int b = pos;
-						if ( expression ( ).type != IT::DIGIT )error ( 329, b );
-						b = ++pos;
-						if ( expression ( ).type != IT::DIGIT )	error ( 329, b );
-						pos++;
-						if ( nloops < SEM_MAX_DEPTH )loops[nloops++] = lt->table[n].idxTI;
+						if ( expression ( ).type != IT::DIGIT ) error ( 329, b );
+						b = ++pos;                                                       // после to
+						if ( expression ( ).type != IT::DIGIT ) error ( 329, b );
+						pos++;                                                           // '>'
+						if ( nloops < SEM_MAX_DEPTH ) loops[nloops++] = lt->table[n].idxTI;
 						break;
 					}
 
-				case LEX_CHOOSE:
+				case LEX_CHOOSE:                            // <choose выражение>
 					{
 						pos = k + 1;
 						Value v = expression ( );
-						if ( v.type != IT::DIGIT && v.type != IT::LETTER )error ( 331, k + 1 );
-						pos++;
+						if ( v.type != IT::DIGIT && v.type != IT::LETTER ) error ( 331, k + 1 );
+						pos++;                                                           // '>'
 						if ( nchooses < SEM_MAX_DEPTH ) {
 							chooses[nchooses].type = v.type;
 							chooses[nchooses].nwhen = 0;
@@ -437,18 +432,19 @@ namespace Semantic
 						break;
 					}
 
-				case LEX_WHEN:
+				case LEX_WHEN:                              // <when литерал>
 					{
 						int n = k + 1;
 						Choose& ch = chooses[nchooses - 1];
 						int idx = lt->table[n].idxTI;
 						if ( id ( n ).iddatatype != ch.type ) error ( 332, n );
-						for ( int j = 0; j < ch.nwhen; j++ )
-							if ( ch.when[j] == idx ) error ( 333, n );
+						for ( int j = 0; j < ch.nwhen; j++ )                             // одинаковые литералы
+							if ( ch.when[j] == idx ) error ( 333, n );                   // имеют одну строку ТИ
 						if ( ch.nwhen < SEM_MAX_WHEN ) ch.when[ch.nwhen++] = idx;
 						pos = n + 2;
 						break;
 					}
+
 				case LEX_GIVE:                              // <give выражение>
 					{
 						if ( func < 0 ) error ( 325, k );                                // не в функции
@@ -472,6 +468,7 @@ namespace Semantic
 					break;
 			}
 		}
-		if ( origins == 0 )throw ERROR_THROW ( 300 );
+
+		if ( origins == 0 ) throw ERROR_THROW ( 300 );      // нет точки входа
 	}
 }
