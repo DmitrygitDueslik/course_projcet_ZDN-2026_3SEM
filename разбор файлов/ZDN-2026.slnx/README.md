@@ -4,7 +4,7 @@
 
 [Открыть исходный файл](../../ZDN-2026/ZDN-2026.slnx)
 
-## Основные блоки
+## Назначение настроек
 
 ### Проекты и порядок сборки
 
@@ -13,74 +13,48 @@
 - **Что получается.** Visual Studio открывает оба проекта и может собрать их в установленном порядке.
 - **Где используют.** Для показа из MASM и библиотеки нужны совместимые сборки x86.
 
-#### Что видно в этом блоке
+## Настройки по порядку
 
-##### Фрагмент 1
+#### Блок 1. Готовим данные и выполняем следующий шаг
 
 ```xml
-  <Platform Name="x64" />
-  <Platform Name="x86" />
-</Configurations>
-<Project Path="Project1/Project1.vcxproj" Id="9d568f95-e980-46be-8854-0147bcea198e">
-  <BuildDependency Project="ZDNLib/ZDNLib.vcxproj" />
-</Project>
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Project1/Project1.vcxproj" Id="9d568f95-e980-46be-8854-0147bcea198e">
+    <BuildDependency Project="ZDNLib/ZDNLib.vcxproj" />
+  </Project>
+  <Project Path="ZDNLib/ZDNLib.vcxproj" Id="64e069b2-c112-48df-8e25-11f4546335d9" />
+</Solution>
 ```
 
+- Описывает настройку или группу `Solution`.
+- Описывает настройку или группу `Configurations`.
 - Указывает платформу. Атрибуты `Name="x64"`.
 - Указывает платформу. Атрибуты `Name="x86"`.
 - Описывает проект. Атрибуты `Path="Project1/Project1.vcxproj" Id="9d568f95-e980-46be-8854-0147bcea198e"`.
 - Связывает проект с проектом, который необходимо собрать раньше. Атрибуты `Project="ZDNLib/ZDNLib.vcxproj"`.
+- Описывает проект. Атрибуты `Path="ZDNLib/ZDNLib.vcxproj" Id="64e069b2-c112-48df-8e25-11f4546335d9"`.
+- `BuildDependency` задаёт порядок. Проект, на который она указывает, собирается раньше зависимого.
 
-[Строки 3–8 в исходнике](../../ZDN-2026/ZDN-2026.slnx#L3-L8)
+[Строки 1–10 в исходнике](../../ZDN-2026/ZDN-2026.slnx#L1-L10)
 
 <details>
-<summary>Полный код и пояснения по строкам</summary>
+<summary>Весь исходный файл целиком</summary>
 
-## Что делает файл
-
-Перечисляет проекты и платформы решения.
-
-Транслятор и библиотека собираются отдельно. Зависимость в решении определяет порядок сборки.
-
-## Зачем он нужен
-
-Visual Studio открывает транслятор и библиотеку как одно решение и знает порядок сборки обоих проектов.
-
-
-[Разбор по строкам](#разбор-по-строкам)
-
-## Разбор по строкам
-
-Код показан отдельными фрагментами. Под каждым фрагментом идут пояснения с теми же номерами строк.
-
-### Начало файла (1–10)
-
-**Зачем** — Условия и параметры этого участка определяют, что Visual Studio сделает в выбранной конфигурации.
-
-```text
-   1  <Solution>
-   2    <Configurations>
-   3      <Platform Name="x64" />
-   4      <Platform Name="x86" />
-   5    </Configurations>
-   6    <Project Path="Project1/Project1.vcxproj" Id="9d568f95-e980-46be-8854-0147bcea198e">
-   7      <BuildDependency Project="ZDNLib/ZDNLib.vcxproj" />
-   8    </Project>
-   9    <Project Path="ZDNLib/ZDNLib.vcxproj" Id="64e069b2-c112-48df-8e25-11f4546335d9" />
-  10  </Solution>
+```xml
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Project1/Project1.vcxproj" Id="9d568f95-e980-46be-8854-0147bcea198e">
+    <BuildDependency Project="ZDNLib/ZDNLib.vcxproj" />
+  </Project>
+  <Project Path="ZDNLib/ZDNLib.vcxproj" Id="64e069b2-c112-48df-8e25-11f4546335d9" />
+</Solution>
 ```
-
-**Что делает код по строкам**
-
-- **1** — Описывает настройку или группу `Solution`.
-- **2** — Описывает настройку или группу `Configurations`.
-- **3** — Указывает платформу. Атрибуты `Name="x64"`.
-- **4** — Указывает платформу. Атрибуты `Name="x86"`.
-- **5** — Закрывает XML-элемент `Configurations`.
-- **6** — Описывает проект. Атрибуты `Path="Project1/Project1.vcxproj" Id="9d568f95-e980-46be-8854-0147bcea198e"`.
-- **7** — Связывает проект с проектом, который необходимо собрать раньше. Атрибуты `Project="ZDNLib/ZDNLib.vcxproj"`.
-- **8** — Закрывает XML-элемент `Project`.
-- **9** — Описывает проект. Атрибуты `Path="ZDNLib/ZDNLib.vcxproj" Id="64e069b2-c112-48df-8e25-11f4546335d9"`.
-- **10** — Закрывает XML-элемент `Solution`.
 
 </details>

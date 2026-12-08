@@ -4,7 +4,7 @@
 
 [Открыть исходный файл](../../ZDN-2026/Project1/Project1.vcxproj.filters)
 
-## Основные блоки
+## Назначение настроек
 
 ### Группы файлов
 
@@ -13,317 +13,376 @@
 - **Что получается.** Visual Studio показывает файлы в соответствующих группах.
 - **Где используют.** Настройки сборки и фактический список компилируемых файлов задаёт `Project1.vcxproj`.
 
-#### Что видно в этом блоке
+## Настройки по порядку
 
-##### Фрагмент 1
+#### Блок 1. Описываем проект для сборки
 
 ```xml
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Исходные файлы">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
+    <Filter Include="Файлы заголовков">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Файлы ресурсов">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
 ```
 
+- Служебная строка XML проекта.
 - Описывает проект. Атрибуты `ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003"`.
 - Описывает настройку или группу `ItemGroup`.
 - Задаёт группу отображения в обозревателе решений. Атрибуты `Include="Исходные файлы"`.
 - Описывает настройку или группу `UniqueIdentifier`. Значение `{4FC737F1-C7A5-4376-A066-2A32D752A2FF}`.
 - Описывает настройку или группу `Extensions`. Значение `cpp.c.cc.cxx.c++.cppm.ixx.def.odl.idl.hpj.bat.asm.asmx`.
+- Задаёт группу отображения в обозревателе решений. Атрибуты `Include="Файлы заголовков"`.
+- Описывает настройку или группу `UniqueIdentifier`. Значение `{93995380-89BD-4b04-88EB-625FBE52EBFB}`.
+- Описывает настройку или группу `Extensions`. Значение `h.hh.hpp.hxx.h++.hm.inl.inc.ipp.xsd`.
+- Задаёт группу отображения в обозревателе решений. Атрибуты `Include="Файлы ресурсов"`.
+- Описывает настройку или группу `UniqueIdentifier`. Значение `{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}`.
+- `Filter` связывает исходник с группой обозревателя Visual Studio. Его путь для компилятора остаётся прежним.
 
-[Строки 2–7 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L2-L7)
+[Строки 1–13 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L1-L13)
+
+#### Блок 2. Указываем исходники и заголовки проекта
+
+```xml
+    <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+  </Filter>
+</ItemGroup>
+<ItemGroup>
+  <ClCompile Include="Error.cpp">
+    <Filter>Исходные файлы</Filter>
+  </ClCompile>
+  <ClCompile Include="Parm.cpp">
+    <Filter>Исходные файлы</Filter>
+  </ClCompile>
+  <ClCompile Include="In.cpp">
+    <Filter>Исходные файлы</Filter>
+  </ClCompile>
+```
+
+- Описывает настройку или группу `Extensions`. Значение `rc.ico.cur.bmp.dlg.rc2.rct.bin.rgs.gif.jpg.jpeg.jpe.resx.tiff.tif.png.wav.mfcribbon-ms`.
+- Описывает настройку или группу `ItemGroup`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Error.cpp"`.
+- Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Parm.cpp"`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="In.cpp"`.
+- Каждая строка `ClCompile Include` добавляет исходник к сборке. Из него получается объектный файл, который затем использует линковщик.
+- `Filter` связывает исходник с группой обозревателя Visual Studio. Его путь для компилятора остаётся прежним.
+
+[Строки 14–26 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L14-L26)
+
+#### Блок 3. Указываем исходники и заголовки проекта
+
+```xml
+<ClCompile Include="Log.cpp">
+  <Filter>Исходные файлы</Filter>
+</ClCompile>
+<ClCompile Include="ZDN-2026.cpp">
+  <Filter>Исходные файлы</Filter>
+</ClCompile>
+<ClCompile Include="IT.cpp">
+  <Filter>Исходные файлы</Filter>
+</ClCompile>
+<ClCompile Include="LT.cpp">
+  <Filter>Исходные файлы</Filter>
+</ClCompile>
+<ClCompile Include="Lexer.cpp">
+```
+
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Log.cpp"`.
+- Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="ZDN-2026.cpp"`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="IT.cpp"`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="LT.cpp"`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Lexer.cpp"`.
+- Каждая строка `ClCompile Include` добавляет исходник к сборке. Из него получается объектный файл, который затем использует линковщик.
+- `Filter` связывает исходник с группой обозревателя Visual Studio. Его путь для компилятора остаётся прежним.
+
+[Строки 27–39 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L27-L39)
+
+#### Блок 4. Указываем исходники и заголовки проекта
+
+```xml
+  <Filter>Исходные файлы</Filter>
+</ClCompile>
+<ClCompile Include="FST.cpp">
+  <Filter>Исходные файлы</Filter>
+</ClCompile>
+<ClCompile Include="GRB.cpp">
+  <Filter>Исходные файлы</Filter>
+</ClCompile>
+<ClCompile Include="Mfst.cpp">
+  <Filter>Исходные файлы</Filter>
+</ClCompile>
+<ClCompile Include="Semantic.cpp">
+  <Filter>Исходные файлы</Filter>
+```
+
+- Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="FST.cpp"`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="GRB.cpp"`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Mfst.cpp"`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Semantic.cpp"`.
+- Каждая строка `ClCompile Include` добавляет исходник к сборке. Из него получается объектный файл, который затем использует линковщик.
+- `Filter` связывает исходник с группой обозревателя Visual Studio. Его путь для компилятора остаётся прежним.
+
+[Строки 40–52 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L40-L52)
+
+#### Блок 5. Указываем исходники и заголовки проекта
+
+```xml
+  </ClCompile>
+  <ClCompile Include="PolishNotation.cpp">
+    <Filter>Исходные файлы</Filter>
+  </ClCompile>
+  <ClCompile Include="Generator.cpp">
+    <Filter>Исходные файлы</Filter>
+  </ClCompile>
+</ItemGroup>
+<ItemGroup>
+  <ClInclude Include="Error.h">
+    <Filter>Файлы заголовков</Filter>
+  </ClInclude>
+  <ClInclude Include="Parm.h">
+```
+
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="PolishNotation.cpp"`.
+- Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
+- Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Generator.cpp"`.
+- Описывает настройку или группу `ItemGroup`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="Error.h"`.
+- Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="Parm.h"`.
+- Каждая строка `ClCompile Include` добавляет исходник к сборке. Из него получается объектный файл, который затем использует линковщик.
+- `ClInclude` указывает заголовки проекта. Компилятор подставляет их в исходники через `#include`, поэтому отдельного объектного файла для заголовка нет.
+
+[Строки 53–65 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L53-L65)
+
+#### Блок 6. Указываем исходники и заголовки проекта
+
+```xml
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="In.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="Log.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="LT.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="IT.h">
+  <Filter>Файлы заголовков</Filter>
+```
+
+- Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="In.h"`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="Log.h"`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="LT.h"`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="IT.h"`.
+- `ClInclude` указывает заголовки проекта. Компилятор подставляет их в исходники через `#include`, поэтому отдельного объектного файла для заголовка нет.
+- `Filter` связывает исходник с группой обозревателя Visual Studio. Его путь для компилятора остаётся прежним.
+
+[Строки 66–78 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L66-L78)
+
+#### Блок 7. Указываем исходники и заголовки проекта
+
+```xml
+</ClInclude>
+<ClInclude Include="Lexer.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="FST.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="Graphs.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="Mfst.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+```
+
+- Регистрирует заголовок в проекте. Атрибуты `Include="Lexer.h"`.
+- Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="FST.h"`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="Graphs.h"`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="Mfst.h"`.
+- `ClInclude` указывает заголовки проекта. Компилятор подставляет их в исходники через `#include`, поэтому отдельного объектного файла для заголовка нет.
+- `Filter` связывает исходник с группой обозревателя Visual Studio. Его путь для компилятора остаётся прежним.
+
+[Строки 79–91 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L79-L91)
+
+#### Блок 8. Указываем исходники и заголовки проекта
+
+```xml
+<ClInclude Include="Lex.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="GRB.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="PolishNotation.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="Semantic.h">
+  <Filter>Файлы заголовков</Filter>
+</ClInclude>
+<ClInclude Include="Header.h">
+```
+
+- Регистрирует заголовок в проекте. Атрибуты `Include="Lex.h"`.
+- Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="GRB.h"`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="PolishNotation.h"`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="Semantic.h"`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="Header.h"`.
+- `ClInclude` указывает заголовки проекта. Компилятор подставляет их в исходники через `#include`, поэтому отдельного объектного файла для заголовка нет.
+- `Filter` связывает исходник с группой обозревателя Visual Studio. Его путь для компилятора остаётся прежним.
+
+[Строки 92–104 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L92-L104)
+
+#### Блок 9. Указываем исходники и заголовки проекта
+
+```xml
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Generator.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
+```
+
+- Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
+- Регистрирует заголовок в проекте. Атрибуты `Include="Generator.h"`.
+- `ClInclude` указывает заголовки проекта. Компилятор подставляет их в исходники через `#include`, поэтому отдельного объектного файла для заголовка нет.
+- `Filter` связывает исходник с группой обозревателя Visual Studio. Его путь для компилятора остаётся прежним.
+
+[Строки 105–111 в исходнике](../../ZDN-2026/Project1/Project1.vcxproj.filters#L105-L111)
 
 <details>
-<summary>Полный код и пояснения по строкам</summary>
+<summary>Весь исходный файл целиком</summary>
 
-## Что делает файл
-
-Распределяет файлы транслятора по группам в обозревателе решений.
-
-Запись `Filter` указывает виртуальную папку интерфейса Visual Studio.
-
-## Зачем он нужен
-
-В Visual Studio исходники и заголовки легко найти в отдельных группах. Это помогает ориентироваться при показе проекта.
-
-
-[Разбор по строкам](#разбор-по-строкам)
-
-## Разбор по строкам
-
-Код показан отдельными фрагментами. Под каждым фрагментом идут пояснения с теми же номерами строк.
-
-### Начало файла (1–23)
-
-**Зачем** — Группы и привязки файлов нужны для навигации по решению в Visual Studio.
-
-```text
-   1  <?xml version="1.0" encoding="utf-8"?>
-   2  <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-   3    <ItemGroup>
-   4      <Filter Include="Исходные файлы">
-   5        <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-   6        <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-   7      </Filter>
-   8      <Filter Include="Файлы заголовков">
-   9        <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-  10        <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
-  11      </Filter>
-  12      <Filter Include="Файлы ресурсов">
-  13        <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-  14        <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-  15      </Filter>
-  16    </ItemGroup>
-  17    <ItemGroup>
-  18      <ClCompile Include="Error.cpp">
-  19        <Filter>Исходные файлы</Filter>
-  20      </ClCompile>
-  21      <ClCompile Include="Parm.cpp">
-  22        <Filter>Исходные файлы</Filter>
-  23      </ClCompile>
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Исходные файлы">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Файлы заголовков">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Файлы ресурсов">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Error.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Parm.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="In.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Log.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="ZDN-2026.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="IT.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="LT.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Lexer.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="FST.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="GRB.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Mfst.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Semantic.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="PolishNotation.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Generator.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Error.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Parm.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="In.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Log.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="LT.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="IT.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Lexer.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="FST.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphs.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Mfst.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Lex.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="GRB.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="PolishNotation.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Semantic.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Header.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Generator.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
 ```
-
-**Что делает код по строкам**
-
-- **1** — Служебная строка XML проекта.
-- **2** — Описывает проект. Атрибуты `ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003"`.
-- **3** — Описывает настройку или группу `ItemGroup`.
-- **4** — Задаёт группу отображения в обозревателе решений. Атрибуты `Include="Исходные файлы"`.
-- **5** — Описывает настройку или группу `UniqueIdentifier`. Значение `{4FC737F1-C7A5-4376-A066-2A32D752A2FF}`.
-- **6** — Описывает настройку или группу `Extensions`. Значение `cpp.c.cc.cxx.c++.cppm.ixx.def.odl.idl.hpj.bat.asm.asmx`.
-- **7** — Закрывает XML-элемент `Filter`.
-- **8** — Задаёт группу отображения в обозревателе решений. Атрибуты `Include="Файлы заголовков"`.
-- **9** — Описывает настройку или группу `UniqueIdentifier`. Значение `{93995380-89BD-4b04-88EB-625FBE52EBFB}`.
-- **10** — Описывает настройку или группу `Extensions`. Значение `h.hh.hpp.hxx.h++.hm.inl.inc.ipp.xsd`.
-- **11** — Закрывает XML-элемент `Filter`.
-- **12** — Задаёт группу отображения в обозревателе решений. Атрибуты `Include="Файлы ресурсов"`.
-- **13** — Описывает настройку или группу `UniqueIdentifier`. Значение `{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}`.
-- **14** — Описывает настройку или группу `Extensions`. Значение `rc.ico.cur.bmp.dlg.rc2.rct.bin.rgs.gif.jpg.jpeg.jpe.resx.tiff.tif.png.wav.mfcribbon-ms`.
-- **15** — Закрывает XML-элемент `Filter`.
-- **16** — Закрывает XML-элемент `ItemGroup`.
-- **17** — Описывает настройку или группу `ItemGroup`.
-- **18** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Error.cpp"`.
-- **19** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **20** — Закрывает XML-элемент `ClCompile`.
-- **21** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Parm.cpp"`.
-- **22** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **23** — Закрывает XML-элемент `ClCompile`.
-
-### Начало файла · часть 2 (24–46)
-
-**Зачем** — Группы и привязки файлов нужны для навигации по решению в Visual Studio.
-
-```text
-  24      <ClCompile Include="In.cpp">
-  25        <Filter>Исходные файлы</Filter>
-  26      </ClCompile>
-  27      <ClCompile Include="Log.cpp">
-  28        <Filter>Исходные файлы</Filter>
-  29      </ClCompile>
-  30      <ClCompile Include="ZDN-2026.cpp">
-  31        <Filter>Исходные файлы</Filter>
-  32      </ClCompile>
-  33      <ClCompile Include="IT.cpp">
-  34        <Filter>Исходные файлы</Filter>
-  35      </ClCompile>
-  36      <ClCompile Include="LT.cpp">
-  37        <Filter>Исходные файлы</Filter>
-  38      </ClCompile>
-  39      <ClCompile Include="Lexer.cpp">
-  40        <Filter>Исходные файлы</Filter>
-  41      </ClCompile>
-  42      <ClCompile Include="FST.cpp">
-  43        <Filter>Исходные файлы</Filter>
-  44      </ClCompile>
-  45      <ClCompile Include="GRB.cpp">
-  46        <Filter>Исходные файлы</Filter>
-```
-
-**Что делает код по строкам**
-
-- **24** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="In.cpp"`.
-- **25** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **26** — Закрывает XML-элемент `ClCompile`.
-- **27** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Log.cpp"`.
-- **28** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **29** — Закрывает XML-элемент `ClCompile`.
-- **30** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="ZDN-2026.cpp"`.
-- **31** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **32** — Закрывает XML-элемент `ClCompile`.
-- **33** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="IT.cpp"`.
-- **34** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **35** — Закрывает XML-элемент `ClCompile`.
-- **36** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="LT.cpp"`.
-- **37** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **38** — Закрывает XML-элемент `ClCompile`.
-- **39** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Lexer.cpp"`.
-- **40** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **41** — Закрывает XML-элемент `ClCompile`.
-- **42** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="FST.cpp"`.
-- **43** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **44** — Закрывает XML-элемент `ClCompile`.
-- **45** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="GRB.cpp"`.
-- **46** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-
-### Начало файла · часть 3 (47–69)
-
-**Зачем** — Группы и привязки файлов нужны для навигации по решению в Visual Studio.
-
-```text
-  47      </ClCompile>
-  48      <ClCompile Include="Mfst.cpp">
-  49        <Filter>Исходные файлы</Filter>
-  50      </ClCompile>
-  51      <ClCompile Include="Semantic.cpp">
-  52        <Filter>Исходные файлы</Filter>
-  53      </ClCompile>
-  54      <ClCompile Include="PolishNotation.cpp">
-  55        <Filter>Исходные файлы</Filter>
-  56      </ClCompile>
-  57      <ClCompile Include="Generator.cpp">
-  58        <Filter>Исходные файлы</Filter>
-  59      </ClCompile>
-  60    </ItemGroup>
-  61    <ItemGroup>
-  62      <ClInclude Include="Error.h">
-  63        <Filter>Файлы заголовков</Filter>
-  64      </ClInclude>
-  65      <ClInclude Include="Parm.h">
-  66        <Filter>Файлы заголовков</Filter>
-  67      </ClInclude>
-  68      <ClInclude Include="In.h">
-  69        <Filter>Файлы заголовков</Filter>
-```
-
-**Что делает код по строкам**
-
-- **47** — Закрывает XML-элемент `ClCompile`.
-- **48** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Mfst.cpp"`.
-- **49** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **50** — Закрывает XML-элемент `ClCompile`.
-- **51** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Semantic.cpp"`.
-- **52** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **53** — Закрывает XML-элемент `ClCompile`.
-- **54** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="PolishNotation.cpp"`.
-- **55** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **56** — Закрывает XML-элемент `ClCompile`.
-- **57** — Включает исходник или задаёт параметры его компиляции. Атрибуты `Include="Generator.cpp"`.
-- **58** — Задаёт группу отображения в обозревателе решений. Значение `Исходные файлы`.
-- **59** — Закрывает XML-элемент `ClCompile`.
-- **60** — Закрывает XML-элемент `ItemGroup`.
-- **61** — Описывает настройку или группу `ItemGroup`.
-- **62** — Регистрирует заголовок в проекте. Атрибуты `Include="Error.h"`.
-- **63** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **64** — Закрывает XML-элемент `ClInclude`.
-- **65** — Регистрирует заголовок в проекте. Атрибуты `Include="Parm.h"`.
-- **66** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **67** — Закрывает XML-элемент `ClInclude`.
-- **68** — Регистрирует заголовок в проекте. Атрибуты `Include="In.h"`.
-- **69** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-
-### Начало файла · часть 4 (70–92)
-
-**Зачем** — Группы и привязки файлов нужны для навигации по решению в Visual Studio.
-
-```text
-  70      </ClInclude>
-  71      <ClInclude Include="Log.h">
-  72        <Filter>Файлы заголовков</Filter>
-  73      </ClInclude>
-  74      <ClInclude Include="LT.h">
-  75        <Filter>Файлы заголовков</Filter>
-  76      </ClInclude>
-  77      <ClInclude Include="IT.h">
-  78        <Filter>Файлы заголовков</Filter>
-  79      </ClInclude>
-  80      <ClInclude Include="Lexer.h">
-  81        <Filter>Файлы заголовков</Filter>
-  82      </ClInclude>
-  83      <ClInclude Include="FST.h">
-  84        <Filter>Файлы заголовков</Filter>
-  85      </ClInclude>
-  86      <ClInclude Include="Graphs.h">
-  87        <Filter>Файлы заголовков</Filter>
-  88      </ClInclude>
-  89      <ClInclude Include="Mfst.h">
-  90        <Filter>Файлы заголовков</Filter>
-  91      </ClInclude>
-  92      <ClInclude Include="Lex.h">
-```
-
-**Что делает код по строкам**
-
-- **70** — Закрывает XML-элемент `ClInclude`.
-- **71** — Регистрирует заголовок в проекте. Атрибуты `Include="Log.h"`.
-- **72** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **73** — Закрывает XML-элемент `ClInclude`.
-- **74** — Регистрирует заголовок в проекте. Атрибуты `Include="LT.h"`.
-- **75** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **76** — Закрывает XML-элемент `ClInclude`.
-- **77** — Регистрирует заголовок в проекте. Атрибуты `Include="IT.h"`.
-- **78** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **79** — Закрывает XML-элемент `ClInclude`.
-- **80** — Регистрирует заголовок в проекте. Атрибуты `Include="Lexer.h"`.
-- **81** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **82** — Закрывает XML-элемент `ClInclude`.
-- **83** — Регистрирует заголовок в проекте. Атрибуты `Include="FST.h"`.
-- **84** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **85** — Закрывает XML-элемент `ClInclude`.
-- **86** — Регистрирует заголовок в проекте. Атрибуты `Include="Graphs.h"`.
-- **87** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **88** — Закрывает XML-элемент `ClInclude`.
-- **89** — Регистрирует заголовок в проекте. Атрибуты `Include="Mfst.h"`.
-- **90** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **91** — Закрывает XML-элемент `ClInclude`.
-- **92** — Регистрирует заголовок в проекте. Атрибуты `Include="Lex.h"`.
-
-### Начало файла · часть 5 (93–111)
-
-**Зачем** — Группы и привязки файлов нужны для навигации по решению в Visual Studio.
-
-```text
-  93        <Filter>Файлы заголовков</Filter>
-  94      </ClInclude>
-  95      <ClInclude Include="GRB.h">
-  96        <Filter>Файлы заголовков</Filter>
-  97      </ClInclude>
-  98      <ClInclude Include="PolishNotation.h">
-  99        <Filter>Файлы заголовков</Filter>
- 100      </ClInclude>
- 101      <ClInclude Include="Semantic.h">
- 102        <Filter>Файлы заголовков</Filter>
- 103      </ClInclude>
- 104      <ClInclude Include="Header.h">
- 105        <Filter>Файлы заголовков</Filter>
- 106      </ClInclude>
- 107      <ClInclude Include="Generator.h">
- 108        <Filter>Файлы заголовков</Filter>
- 109      </ClInclude>
- 110    </ItemGroup>
- 111  </Project>
-```
-
-**Что делает код по строкам**
-
-- **93** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **94** — Закрывает XML-элемент `ClInclude`.
-- **95** — Регистрирует заголовок в проекте. Атрибуты `Include="GRB.h"`.
-- **96** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **97** — Закрывает XML-элемент `ClInclude`.
-- **98** — Регистрирует заголовок в проекте. Атрибуты `Include="PolishNotation.h"`.
-- **99** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **100** — Закрывает XML-элемент `ClInclude`.
-- **101** — Регистрирует заголовок в проекте. Атрибуты `Include="Semantic.h"`.
-- **102** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **103** — Закрывает XML-элемент `ClInclude`.
-- **104** — Регистрирует заголовок в проекте. Атрибуты `Include="Header.h"`.
-- **105** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **106** — Закрывает XML-элемент `ClInclude`.
-- **107** — Регистрирует заголовок в проекте. Атрибуты `Include="Generator.h"`.
-- **108** — Задаёт группу отображения в обозревателе решений. Значение `Файлы заголовков`.
-- **109** — Закрывает XML-элемент `ClInclude`.
-- **110** — Закрывает XML-элемент `ItemGroup`.
-- **111** — Закрывает XML-элемент `Project`.
 
 </details>

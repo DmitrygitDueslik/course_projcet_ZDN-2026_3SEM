@@ -4,7 +4,7 @@
 
 [Открыть исходный файл](../../ZDN-2026/Project1/Parm.h)
 
-## Основные блоки
+## Что объявляет этот файл
 
 ### PARM и PARM_*
 
@@ -13,17 +13,73 @@
 - **Что получается.** `getparm` возвращает заполненный `PARM`.
 - **Где используют.** Содержимое `PARM` использует `wmain`. Например `parm.out` передаётся генератору.
 
-#### Как работает код
+## Функции файла
 
-##### `` — основные действия
+[`getparm`](#getparm)
+
+### `getparm`
+
+Разбирает ключи, проверяет обязательный путь и строит имена файлов по умолчанию.
+
+**Пример.** При `-in:control.txt -all` входом становится `control.txt`, флаги вывода включаются вместе.
+
+#### Что принимает и что возвращает
+
+- **`argc`** — количество аргументов.
+- **`argv`** — массив строк аргументов. Первый элемент — имя программы.
+- **Результат.** Возвращает `PARM` с путями и флагами. При неверном аргументе передаёт ошибку.
+
+**Где используется.** `wmain` использует эти пути для чтения, записи протокола и генерации ASM.
+
+#### Объявление
 
 ```cpp
-struct PARM
+PARM getparm ( int argc, wchar_t* argv[] );
+```
+
+[Полный разбор реализации](../Parm.cpp/README.md#getparm) · [Строка 28 в исходнике](../../ZDN-2026/Project1/Parm.h#L28)
+
+## Данные, типы и макросы файла
+
+#### Блок 1. Подключаем объявления и правила для файла
+
+```cpp
+#pragma once
+
+#define PARM_IN     L"-in:"
+#define PARM_OUT    L"-out:"
+#define PARM_LOG    L"-log:"
+#define PARM_LEX    L"-lex"
+#define PARM_ID     L"-id"
+#define PARM_TRACE  L"-trace"
+#define PARM_RPN    L"-rpn"
+#define PARM_ALL    L"-all"
+#define PARM_MAX_SIZE 300
+#define PARM_OUT_DEFAULT_EXT L".asm"
+#define PARM_LOG_DEFAULT_EXT L".log"
+```
+
+Ограничивает включение заголовка одним разом в пределах одного компилируемого файла.
+
+[Строки 1–13 в исходнике](../../ZDN-2026/Project1/Parm.h#L1-L13)
+
+#### Блок 2. Задаём поля для следующих этапов
+
+```cpp
+
+namespace Parm
 {
-    wchar_t in[PARM_MAX_SIZE];
-    wchar_t out[PARM_MAX_SIZE];
-    wchar_t log[PARM_MAX_SIZE];
-    bool lex;
+    struct PARM
+    {
+        wchar_t in[PARM_MAX_SIZE];
+        wchar_t out[PARM_MAX_SIZE];
+        wchar_t log[PARM_MAX_SIZE];
+        bool lex;
+        bool id;
+        bool trace;
+        bool rpn;
+    };
+
 ```
 
 - Объявляет тип, набор полей или псевдоним `struct PARM`.
@@ -31,103 +87,12 @@ struct PARM
 - Объявляет массив `out[PARM_MAX_SIZE]` с элементами типа `wchar_t`.
 - Объявляет массив `log[PARM_MAX_SIZE]` с элементами типа `wchar_t`. `log` — протокол текущего запуска.
 - Объявляет `lex` типа `bool`. `lex` — код текущей лексемы.
+- Объявляет `id` типа `bool`.
+- Объявляет `trace` типа `bool`. `trace` — поток трассировки.
+- Объявляет `rpn` типа `bool`.
+- пустые строки для отделения частей кода.
 
-[Строки 17–22 в исходнике](../../ZDN-2026/Project1/Parm.h#L17-L22)
-
-<details>
-<summary>Полный код и пояснения по строкам</summary>
-
-## Что делает файл
-
-Определяет формат аргументов запуска и структуру `Parm::PARM`.
-
-В путях используются `wchar_t`, чтобы передавать имена файлов Windows с кириллицей. Суффиксы `.asm` и `.log` дописываются к имени входа.
-
-## Зачем он нужен
-
-Структура PARM передаёт согласованный набор настроек от обработчика командной строки к вводу, протоколу и генератору.
-
-
-[Разбор по строкам](#разбор-по-строкам) · [Имена и переменные](#имена-и-переменные)
-
-## Разбор по строкам
-
-Код показан отдельными фрагментами. Под каждым фрагментом идут пояснения с теми же номерами строк.
-
-### Начало файла (1–23)
-
-**Зачем** — Структура PARM передаёт согласованный набор настроек от обработчика командной строки к вводу, протоколу и генератору.
-
-```text
-   1  #pragma once
-   2
-   3  #define PARM_IN     L"-in:"
-   4  #define PARM_OUT    L"-out:"
-   5  #define PARM_LOG    L"-log:"
-   6  #define PARM_LEX    L"-lex"
-   7  #define PARM_ID     L"-id"
-   8  #define PARM_TRACE  L"-trace"
-   9  #define PARM_RPN    L"-rpn"
-  10  #define PARM_ALL    L"-all"
-  11  #define PARM_MAX_SIZE 300
-  12  #define PARM_OUT_DEFAULT_EXT L".asm"
-  13  #define PARM_LOG_DEFAULT_EXT L".log"
-  14
-  15  namespace Parm
-  16  {
-  17      struct PARM
-  18      {
-  19          wchar_t in[PARM_MAX_SIZE];
-  20          wchar_t out[PARM_MAX_SIZE];
-  21          wchar_t log[PARM_MAX_SIZE];
-  22          bool lex;
-  23          bool id;
-```
-
-**Что делает код по строкам**
-
-- **1** — Ограничивает включение заголовка одним разом в пределах одного компилируемого файла.
-- **3** — Определяет подстановку `PARM_IN` со значением `L"-in:"`.
-- **4** — Определяет подстановку `PARM_OUT` со значением `L"-out:"`.
-- **5** — Определяет подстановку `PARM_LOG` со значением `L"-log:"`.
-- **6** — Определяет подстановку `PARM_LEX` со значением `L"-lex"`.
-- **7** — Определяет подстановку `PARM_ID` со значением `L"-id"`.
-- **8** — Определяет подстановку `PARM_TRACE` со значением `L"-trace"`.
-- **9** — Определяет подстановку `PARM_RPN` со значением `L"-rpn"`.
-- **10** — Определяет подстановку `PARM_ALL` со значением `L"-all"`.
-- **11** — Определяет подстановку `PARM_MAX_SIZE` со значением `300`.
-- **12** — Определяет подстановку `PARM_OUT_DEFAULT_EXT` со значением `L".asm"`.
-- **13** — Определяет подстановку `PARM_LOG_DEFAULT_EXT` со значением `L".log"`.
-- **15** — Открывает пространство имён `Parm`.
-- **17** — Объявляет тип, набор полей или псевдоним `struct PARM`.
-- **19** — Объявляет массив `in[PARM_MAX_SIZE]` с элементами типа `wchar_t`. `in` — прочитанный вход.
-- **20** — Объявляет массив `out[PARM_MAX_SIZE]` с элементами типа `wchar_t`.
-- **21** — Объявляет массив `log[PARM_MAX_SIZE]` с элементами типа `wchar_t`. `log` — протокол текущего запуска.
-- **22** — Объявляет `lex` типа `bool`. `lex` — код текущей лексемы.
-- **23** — Объявляет `id` типа `bool`.
-- **2, 14** — пустые строки для отделения частей кода.
-- **16, 18** — границы блоков или многострочных выражений.
-
-### Начало файла · часть 2 (24–29)
-
-**Зачем** — Структура PARM передаёт согласованный набор настроек от обработчика командной строки к вводу, протоколу и генератору.
-
-```text
-  24          bool trace;
-  25          bool rpn;
-  26      };
-  27
-  28      PARM getparm ( int argc, wchar_t* argv[] );
-  29  }
-```
-
-**Что делает код по строкам**
-
-- **24** — Объявляет `trace` типа `bool`. `trace` — поток трассировки.
-- **25** — Объявляет `rpn` типа `bool`.
-- **28** — Объявляет `getparm`. Обходит argv, заполняет флаги, проверяет обязательный путь и достраивает имена файлов. Аргументы `int argc, wchar_t* argv[]`.
-- **27** — пустые строки для отделения частей кода.
-- **26, 29** — границы блоков или многострочных выражений.
+[Строки 14–27 в исходнике](../../ZDN-2026/Project1/Parm.h#L14-L27)
 
 ## Имена и переменные
 
@@ -137,5 +102,40 @@ struct PARM
 - **`lex`** — код текущей лексемы.
 - **`log`** — протокол текущего запуска.
 - **`trace`** — поток трассировки.
+
+<details>
+<summary>Весь исходный файл целиком</summary>
+
+```cpp
+#pragma once
+
+#define PARM_IN     L"-in:"
+#define PARM_OUT    L"-out:"
+#define PARM_LOG    L"-log:"
+#define PARM_LEX    L"-lex"
+#define PARM_ID     L"-id"
+#define PARM_TRACE  L"-trace"
+#define PARM_RPN    L"-rpn"
+#define PARM_ALL    L"-all"
+#define PARM_MAX_SIZE 300
+#define PARM_OUT_DEFAULT_EXT L".asm"
+#define PARM_LOG_DEFAULT_EXT L".log"
+
+namespace Parm
+{
+    struct PARM
+    {
+        wchar_t in[PARM_MAX_SIZE];
+        wchar_t out[PARM_MAX_SIZE];
+        wchar_t log[PARM_MAX_SIZE];
+        bool lex;
+        bool id;
+        bool trace;
+        bool rpn;
+    };
+
+    PARM getparm ( int argc, wchar_t* argv[] );
+}
+```
 
 </details>

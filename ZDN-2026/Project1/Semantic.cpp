@@ -118,7 +118,7 @@ namespace Semantic
 	}
 
 	//  вспомогательное
-	// В ТИ записи идут в порядке первого появления имени или литерала.
+	// В ТИ записи идут в порядке первого появления имени или литерала
 	static void resolveNames ( LT::LexTable& lextable, IT::IdTable& idtable )
 	{
 		std::vector<int> newIndex ( idtable.size );
@@ -142,12 +142,11 @@ namespace Semantic
 				}
 			}
 
-			// Записываем только новые записи. Повторное имя получает уже известный индекс.
+			// Записываем только новые записи повторное имя получает уже известный индекс.
 			if ( idx == (int)TI_NULLIDX ) idx = IT::Add ( resolved, e );
 			newIndex[i] = idx;
 		}
 
-		// После уплотнения все ссылки лексем должны указывать на новые номера записей.
 		for ( int k = 0; k < lextable.size; k++ ) {
 			int& idx = lextable.table[k].idxTI;
 			if ( idx != (int)LT_TI_NULLIDX ) idx = newIndex[idx];
@@ -188,26 +187,27 @@ namespace Semantic
 	//   or  <  and  <  сравнения  <  + -  <  * / %  <  not  <  ( ) [ ]
 	static Value expression ( );
 
-	static void checkIndex ( IT::Entry& arr )       // pos – на лексеме после '['
+	static void checkIndex ( IT::Entry& arr )       // pos  на лексеме после [
 	{
 		int k = pos;
 		Value index = expression ( );
-		if ( index.type != IT::DIGIT ) error ( 321, k );                   // индекс не digit
-		if ( index.isLiteral && index.literal >= arr.arrsize ) error ( 322, k );   // вне границ
-		pos++;                                                             // ']'
+		if ( index.type != IT::DIGIT ) error ( 321, k );
+		if ( index.isLiteral && index.literal >= arr.arrsize ) error ( 322, k );
+		pos++;                                                             // ]
 	}
 
 	// вызов подпрограммы: k – позиция имени, pos – на лексеме после '('
+	// число и типы аргументов
 	static void checkCall ( int k )
 	{
 		IT::Entry& f = id ( k );
-		int n = 0;                                  // количество аргументов
+		int n = 0;                                  // кол арг
 		if ( lex ( pos ) == LEX_RIGHTHESIS ) pos++;
 		else
 			while ( true ) {
 				int a = pos;
 				if ( n < f.nparams && n < TI_MAX_PARAMS && f.ptype[n] == IT::NODEF ) {
-					// параметр-массив (функция size): имя массива целиком
+					// параметр-массив (функция size) имя массива целиком
 					if ( !(lex ( a ) == LEX_ID && id ( a ).idtype == IT::A &&
 						(lex ( a + 1 ) == LEX_COMMA || lex ( a + 1 ) == LEX_RIGHTHESIS)) )
 						error ( 315, a );
@@ -225,6 +225,7 @@ namespace Semantic
 		if ( n != f.nparams ) error ( 314, k );     // неверное количество аргументов
 	}
 
+	//тип самой простой части выражения число, имя, вызов, элемент массива или выражение в скобках
 	static Value primary ( )
 	{
 		int k = pos;
@@ -247,7 +248,7 @@ namespace Semantic
 					return v;
 				}
 			default:
-				break; // имя обрабатывается следующим switch
+				break;
 		}
 
 		// идентификатор
@@ -315,7 +316,7 @@ namespace Semantic
 	static Value comparison ( )                     // equal noteq less more lesseq moreeq
 	{
 		Value v = additive ( );
-		if ( lex ( pos ) == LEX_COMPARE ) {         // сравнения неассоциативны: не больше одного без скобок
+		if ( lex ( pos ) == LEX_COMPARE ) {         // сравнения неассоциативны не больше одного без скобок
 			int k = pos++;
 			Value r = additive ( );
 			int op = lt->table[k].sub;
@@ -366,7 +367,7 @@ namespace Semantic
 		pos = 0;
 
 		int origins = 0;                    // количество блоков <origin>
-		int func = -1;                      // строка ТИ текущей функции (-1 – не в функции)
+		int func = -1;                      // строка ТИ текущей функции (-1  не в функции)
 		bool hasGive = false;               // в текущей функции встретился <give>
 
 		int loops[SEM_MAX_DEPTH];           // счетчики вложенных циклов loop
@@ -403,7 +404,7 @@ namespace Semantic
 				continue;
 			}
 
-			int k = pos + 1;                                // ключевое слово после '<'
+			int k = pos + 1;                                // ключевое слово после <
 			switch ( lex ( k ) ) {
 				case LEX_UNIT:                              // <unit тип имя [: параметры]>
 				case LEX_ACT:                               // <act имя [: параметры]>
@@ -441,7 +442,7 @@ namespace Semantic
 							pos = n + 2;
 							Value v = expression ( );
 							if ( v.type != e.iddatatype ) error ( 306, n + 1 );
-							pos++;                                                       // '>'
+							pos++;                                                       // >
 						}
 						else pos = n + 2;
 						break;

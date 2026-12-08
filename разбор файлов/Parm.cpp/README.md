@@ -4,97 +4,25 @@
 
 [Открыть исходный файл](../../ZDN-2026/Project1/Parm.cpp)
 
-## Разбор по функциям
+## Функции файла
 
-### `getparm`
+[`starts`](#starts) · [`takeFile`](#takefile) · [`takeFlag`](#takeflag) · [`argumentKind`](#argumentkind) · [`getparm`](#getparm)
 
-- **Что делает.** Разбирает ключи, проверяет обязательный путь и строит имена файлов по умолчанию.
-- **Что передаём.** argc — количество аргументов. argv — массив строк аргументов. Первый элемент — имя программы.
-- **Что возвращает или меняет.** Возвращает `PARM` с путями и флагами. При неверном аргументе передаёт ошибку.
-- **Где используют.** `wmain` использует эти пути для чтения, записи протокола и генерации ASM.
-- **Пример.** При `-in:control.txt -all` входом становится `control.txt`, флаги вывода включаются вместе.
+### `starts`
 
-#### Как работает код
+Проверяет, начинается ли аргумент с нужной строки.
 
-##### `getparm` — начало работы
+**Пример.** У `-in:control.txt` есть начало `-in:`.
 
-```cpp
-PARM getparm ( int argc, wchar_t* argv[] )
-{
-    PARM parm;
-    parm.in[0] = parm.out[0] = parm.log[0] = L'\0';
-    parm.lex = parm.id = parm.trace = parm.rpn = false;
+#### Что принимает и что возвращает
 
-    bool gIn = false, gOut = false, gLog = false;
-    bool gLex = false, gId = false, gTrace = false, gRpn = false, gAll = false;
-```
+- **`s`** — проверяемый аргумент.
+- **`p`** — ожидаемое начало.
+- **Результат.** `true`, если первые символы совпадают с `p`.
 
-- границы блоков или многострочных выражений.
-- Объявляет `parm` типа `PARM`. `parm` — параметры запуска.
-- Объявляет `gIn` типа `bool`. `gIn` — признак заданного пути исходника.
-- Объявляет `gLex` типа `bool`. `gLex` — признак явной передачи -lex.
+**Где используется.** argumentKind распознаёт ключи с путём.
 
-[Строки 63–71 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L63-L71)
-
-##### `getparm` — как выдаётся результат
-
-```cpp
-        wcscat_s ( parm.log, PARM_LOG_DEFAULT_EXT );
-    }
-    return parm;
-}
-```
-
-- Приписывает широкую строку к концу заполненного буфера.
-- wmain получает сразу входной путь, выбранные имена выходных файлов и флаги протокола.
-
-[Строки 105–108 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L105-L108)
-
-### argumentKind и starts
-
-- **Что делает.** Распознают вид ключа. `starts` сравнивает начало строки с префиксом.
-- **Что передаём.** arg — весь ключ. s — проверяемая строка. p — начало, которое ожидаем увидеть.
-- **Что возвращает или меняет.** `argumentKind` возвращает вид ключа или `ARG_UNKNOWN`. `starts` возвращает `bool`.
-- **Где используют.** `getparm` использует результат в `switch`.
-- **Пример.** У `-out:ready.asm` проверяется только префикс `-out:`. Путь забирается отдельно.
-
-#### Как работает код
-
-##### `argumentKind` — начало работы
-
-```cpp
-static ArgumentKind argumentKind ( const wchar_t* arg )
-{
-    if ( arg[0] != L'-' ) return ARG_UNKNOWN;
-
-    switch ( arg[1] ) {
-        case L'i':
-            if ( starts ( arg, PARM_IN ) ) return ARG_IN;
-            if ( wcscmp ( arg, PARM_ID ) == 0 ) return ARG_ID;
-            break;
-```
-
-- границы блоков или многострочных выражений.
-- Проверяет условие `arg[0] != L'-'`. Завершает функцию, возвращая `ARG_UNKNOWN`. Код ARG_UNKNOWN означает, что аргумент не соответствует поддерживаемому ключу. getparm преобразует его в ошибку 102.
-- Проверяет условие `starts ( arg, PARM_IN )`. Завершает функцию, возвращая `ARG_IN`. Совпал префикс -in:. Этот код отправляет getparm в ветку takeFile, которая берёт путь после двоеточия.
-- Проверяет условие `wcscmp ( arg, PARM_ID ) == 0`. Завершает функцию, возвращая `ARG_ID`. Совпал флаг -id. По этому коду getparm включает вывод таблицы идентификаторов.
-
-[Строки 34–42 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L34-L42)
-
-##### `argumentKind` — как выдаётся результат
-
-```cpp
-            break;
-    }
-    return ARG_UNKNOWN;
-}
-```
-
-- Код ARG_UNKNOWN означает, что аргумент не соответствует поддерживаемому ключу. getparm преобразует его в ошибку 102.
-
-[Строки 58–61 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L58-L61)
-
-##### `starts` — основные действия
+#### Блок 1. Передаём вызывающему коду результат проверки
 
 ```cpp
 static bool starts ( const wchar_t* s, const wchar_t* p )
@@ -103,20 +31,27 @@ static bool starts ( const wchar_t* s, const wchar_t* p )
 }
 ```
 
-- wcsncmp возвращает ноль, если начало аргумента совпало с префиксом. Сравнение с 0 превращает это в true, чтобы определить ключ с путём.
+wcsncmp возвращает ноль, если начало аргумента совпало с префиксом. Сравнение с 0 превращает это в true, чтобы определить ключ с путём.
 
 [Строки 6–9 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L6-L9)
 
-### takeFile и takeFlag
+### `takeFile`
 
-- **Что делает.** Забирают значение пути и отмечают включённый флаг. Проверяют повтор передачи.
-- **Что передаём.** arg и key — аргумент и его префикс. dest — куда скопировать путь. given и flag — переменные, которые обновит функция.
-- **Что возвращает или меняет.** `void`. При повторном или неверном параметре выбрасывают ошибку.
-- **Где используют.** `getparm` вызывает во время обхода аргументов.
+Извлекает путь из аргумента и проверяет повтор ключа.
 
-#### Как работает код
+**Пример.** У `-out:ready.asm` сохраняет только `ready.asm`.
 
-##### `takeFile` — основные действия
+#### Что принимает и что возвращает
+
+- **`arg`** — весь аргумент.
+- **`key`** — префикс ключа.
+- **`dest`** — буфер для пути.
+- **`given`** — флаг, что ключ уже встретился.
+- **Результат.** `void`. Записывает путь и ставит флаг. Неправильный аргумент вызывает ошибку.
+
+**Где используется.** getparm использует для `-in:`, `-log:` и `-out:`.
+
+#### Блок 1. Сообщаем, почему обработку нужно остановить
 
 ```cpp
 static void takeFile ( const wchar_t* arg, const wchar_t* key, wchar_t* dest, bool& given )
@@ -129,14 +64,29 @@ static void takeFile ( const wchar_t* arg, const wchar_t* key, wchar_t* dest, bo
 }
 ```
 
-- Проверяет условие `given`. Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 103 )`.
-- Объявляет `value` типа `wchar_t`. `value` — значение, с которым работает текущий участок.
+- Когда `given`, транслятор останавливает эту проверку с кодом 103. Повтор ключа оставляет два претендующих значения.
+- **`value`** — часть аргумента после префикса ключа.
+- Когда `wcslen ( value ) == 0`, транслятор останавливает эту проверку с кодом 104. Префикс ключа есть, но за ним нет пути.
 - Копирует широкую строку в буфер назначения.
-- Записывает `true` в `given`.
+- После этой строки `given` получает `true`. Дальше `given` читается как отметка, что этот параметр уже был задан.
 
 [Строки 11–18 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L11-L18)
 
-##### `takeFlag` — основные действия
+### `takeFlag`
+
+Отмечает, что флаг включён.
+
+**Пример.** `-lex` включает печать таблицы лексем.
+
+#### Что принимает и что возвращает
+
+- **`flag`** — сам флаг.
+- **`given`** — признак повторного ключа.
+- **Результат.** `void`. Выставляет признаки либо сообщает о повторе.
+
+**Где используется.** getparm включает вывод отдельной таблицы, трассы или ПОЛИЗ.
+
+#### Блок 1. Сообщаем, почему обработку нужно остановить
 
 ```cpp
 static void takeFlag ( bool& flag, bool& given )
@@ -147,326 +97,241 @@ static void takeFlag ( bool& flag, bool& given )
 }
 ```
 
-- Проверяет условие `given`. Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 103 )`.
+- Когда `given`, транслятор останавливает эту проверку с кодом 103. Повтор ключа оставляет два претендующих значения.
 - Записывает `true` в `flag`.
-- Записывает `true` в `given`.
+- После этой строки `given` получает `true`. Дальше `given` читается как отметка, что этот параметр уже был задан.
 
 [Строки 21–26 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L21-L26)
 
-<details>
-<summary>Полный код и пояснения по строкам</summary>
+### `argumentKind`
 
-## Что делает файл
+Определяет вид ключа.
 
-Читает аргументы запуска, распознаёт ключи и строит пути по умолчанию.
+**Пример.** `-all` распознаётся как флаг всех выводов.
 
-`-in:` обязателен. `-out:` и `-log:` задают имя файла, например `-out:out.asm`. Голый `-out` попадает в ошибку 102. Флаг `-all` включает `-lex`, `-id`, `-trace` и `-rpn`. Указанный `-out:` передаётся генератору независимо от режима протокола.
+#### Что принимает и что возвращает
 
-## Зачем он нужен
+- **`arg`** — один аргумент запуска.
+- **Результат.** Код вида ключа или `ARG_UNKNOWN`.
 
-Параметры определяют, что читать, где сохранить результат и сколько подробностей записать в протокол. Ошибки в команде можно обнаружить ещё до открытия исходника.
+**Где используется.** getparm выбирает ветку обработки по этому коду.
 
+#### Блок 1. Выбираем обработку очередного варианта
 
-[Разбор по строкам](#разбор-по-строкам) · [Имена и переменные](#имена-и-переменные)
+```cpp
+static ArgumentKind argumentKind ( const wchar_t* arg )
+{
+    if ( arg[0] != L'-' ) return ARG_UNKNOWN;
 
-## Разбор по строкам
-
-Код показан отдельными фрагментами. Под каждым фрагментом идут пояснения с теми же номерами строк.
-
-### Начало файла (1–5)
-
-**Зачем** — Подключения дают этому модулю типы и функции, которые он использует дальше. Параметры определяют, что читать, где сохранить результат и сколько подробностей записать в протокол. Ошибки в команде можно обнаружить ещё до открытия исходника.
-
-```text
-   1  #include "Header.h"
-   2
-   3  namespace Parm
-   4  {
-   5      // начинается ли строка s с префикса p
+    switch ( arg[1] ) {
+        case L'i':
+            if ( starts ( arg, PARM_IN ) ) return ARG_IN;
+            if ( wcscmp ( arg, PARM_ID ) == 0 ) return ARG_ID;
+            break;
+        case L'l':
+            if ( starts ( arg, PARM_LOG ) ) return ARG_LOG;
+            if ( wcscmp ( arg, PARM_LEX ) == 0 ) return ARG_LEX;
+            break;
 ```
 
-**Что делает код по строкам**
+- Проверяет условие `arg[0] != L'-'`. Завершает функцию, возвращая `ARG_UNKNOWN`. Код ARG_UNKNOWN означает, что аргумент не соответствует поддерживаемому ключу. getparm преобразует его в ошибку 102.
+- пустые строки для отделения частей кода.
+- Выбирает ветку по значению `arg[1]`. Здесь `arg` — очередной ключ запуска.
+- Проверяет условие `starts ( arg, PARM_IN )`. Завершает функцию, возвращая `ARG_IN`. Совпал префикс -in:. Этот код отправляет getparm в ветку takeFile, которая берёт путь после двоеточия.
+- Проверяет условие `wcscmp ( arg, PARM_ID ) == 0`. Завершает функцию, возвращая `ARG_ID`. Совпал флаг -id. По этому коду getparm включает вывод таблицы идентификаторов.
+- Проверяет условие `starts ( arg, PARM_LOG )`. Завершает функцию, возвращая `ARG_LOG`. Совпал префикс -log:. Этот код отправляет getparm в ветку takeFile, которая берёт путь после двоеточия.
+- Проверяет условие `wcscmp ( arg, PARM_LEX ) == 0`. Завершает функцию, возвращая `ARG_LEX`. Совпал флаг -lex. По этому коду getparm включает вывод таблицы лексем.
 
-- **1** — Подключает `Header.h`. Общий заголовок рабочего транслятора. Большинство его `.cpp` подключают этот файл первой строкой.
-- **3** — Открывает пространство имён `Parm`.
-- **5** — Комментарий к коду. начинается ли строка s с префикса p
-- **2** — пустые строки для отделения частей кода.
-- **4** — границы блоков или многострочных выражений.
+[Строки 34–46 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L34-L46)
 
-### starts() (6–10)
+#### Блок 2. Выбираем обработку очередного варианта
 
-**Зачем** — Используется для ключей с путём, например -out:, потому что после префикса должно идти имя файла.
-
-```text
-   6      static bool starts ( const wchar_t* s, const wchar_t* p )
-   7      {
-   8          return wcsncmp ( s, p, wcslen ( p ) ) == 0;
-   9      }
-  10
+```cpp
+        case L'o':
+            if ( starts ( arg, PARM_OUT ) ) return ARG_OUT;
+            break;
+        case L't':
+            if ( wcscmp ( arg, PARM_TRACE ) == 0 ) return ARG_TRACE;
+            break;
+        case L'r':
+            if ( wcscmp ( arg, PARM_RPN ) == 0 ) return ARG_RPN;
+            break;
+        case L'a':
+            if ( wcscmp ( arg, PARM_ALL ) == 0 ) return ARG_ALL;
+            break;
+    }
+    return ARG_UNKNOWN;
+}
 ```
 
-**Что делает код по строкам**
+- Проверяет условие `starts ( arg, PARM_OUT )`. Завершает функцию, возвращая `ARG_OUT`. Совпал префикс -out:. Этот код отправляет getparm в ветку takeFile, которая берёт путь после двоеточия.
+- Проверяет условие `wcscmp ( arg, PARM_TRACE ) == 0`. Завершает функцию, возвращая `ARG_TRACE`. Совпал флаг -trace. По этому коду getparm включает вывод трассы синтаксиса.
+- Проверяет условие `wcscmp ( arg, PARM_RPN ) == 0`. Завершает функцию, возвращая `ARG_RPN`. Совпал флаг -rpn. По этому коду getparm включает вывод польской записи.
+- Проверяет условие `wcscmp ( arg, PARM_ALL ) == 0`. Завершает функцию, возвращая `ARG_ALL`. Совпал флаг -all. getparm по этому коду включает сразу четыре вида подробного протокола.
+- Код ARG_UNKNOWN означает, что аргумент не соответствует поддерживаемому ключу. getparm преобразует его в ошибку 102.
 
-- **6** — Определяет `starts`. Сравнивает начало s с префиксом p по длине p. Аргументы `const wchar_t* s, const wchar_t* p`.
-- **8** — **Почему такой результат.** wcsncmp возвращает ноль, если начало аргумента совпало с префиксом. Сравнение с 0 превращает это в true, чтобы определить ключ с путём.
-- **10** — пустые строки для отделения частей кода.
-- **7, 9** — границы блоков или многострочных выражений.
+[Строки 47–61 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L47-L61)
 
-### takeFile() (11–20)
+### `getparm`
 
-**Зачем** — Проверяет путь при чтении параметра, пока ещё можно выдать точный код ошибки для повтора или пустого значения.
+Разбирает ключи, проверяет обязательный путь и строит имена файлов по умолчанию.
 
-```text
-  11      static void takeFile ( const wchar_t* arg, const wchar_t* key, wchar_t* dest, bool& given )
-  12      {
-  13          if ( given )throw ERROR_THROW ( 103 );
-  14          const wchar_t* value = arg + wcslen ( key );
-  15          if ( wcslen ( value ) == 0 )throw ERROR_THROW ( 104 );
-  16          wcscpy_s ( dest, PARM_MAX_SIZE, value );
-  17          given = true;
-  18      }
-  19
-  20      // разобрать флаг вида -lex
+**Пример.** При `-in:control.txt -all` входом становится `control.txt`, флаги вывода включаются вместе.
+
+#### Что принимает и что возвращает
+
+- **`argc`** — количество аргументов.
+- **`argv`** — массив строк аргументов. Первый элемент — имя программы.
+- **Результат.** Возвращает `PARM` с путями и флагами. При неверном аргументе передаёт ошибку.
+
+**Где используется.** `wmain` использует эти пути для чтения, записи протокола и генерации ASM.
+
+#### Блок 1. Выбираем обработку очередного варианта
+
+```cpp
+PARM getparm ( int argc, wchar_t* argv[] )
+{
+    PARM parm;
+    parm.in[0] = parm.out[0] = parm.log[0] = L'\0';
+    parm.lex = parm.id = parm.trace = parm.rpn = false;
+
+    bool gIn = false, gOut = false, gLog = false;
+    bool gLex = false, gId = false, gTrace = false, gRpn = false, gAll = false;
+
+    for ( int i = 1; i < argc; i++ ) {
+        const wchar_t* arg = argv[i];
+        if ( wcslen ( arg ) >= PARM_MAX_SIZE )throw ERROR_THROW ( 101 );
+        switch ( argumentKind ( arg ) ) {
+            case ARG_IN:    takeFile ( arg, PARM_IN, parm.in, gIn ); break;
 ```
 
-**Что делает код по строкам**
+- Объявляет `parm` типа `PARM`. `parm` — параметры запуска.
+- Записывает `parm.out[0] = parm.log[0] = L'\0'` в `parm.in[0]`.
+- Записывает `parm.id = parm.trace = parm.rpn = false` в `parm.lex`.
+- Объявляет `gIn` типа `bool`. `gIn` — признак заданного пути исходника.
+- Объявляет `gLex` типа `bool`. `gLex` — признак явной передачи -lex.
+- Цикл начинает с `int i = 1`, проверяет `i < argc` и выполняет после итерации `i++`. Здесь `i` — индекс прохода, `argc` — количество аргументов запуска вместе с именем программы.
+- **`arg`** — один ключ из командной строки.
+- Когда `wcslen ( arg ) >= PARM_MAX_SIZE`, транслятор останавливает эту проверку с кодом 101. Путь не поместится в буфер параметра.
+- Выбирает ветку по значению `argumentKind ( arg )`. Здесь `arg` — очередной ключ запуска.
 
-- **11** — Определяет `takeFile`. Отделяет имя файла от ключа, проверяет повтор и пустое значение и копирует путь. Аргументы `const wchar_t* arg, const wchar_t* key, wchar_t* dest, bool& given`.
-- **13** — Проверяет условие `given`. Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 103 )`.
-- **14** — Объявляет `value` типа `wchar_t`. `value` — значение, с которым работает текущий участок.
-- **15** — Проверяет условие `wcslen ( value ) == 0`. Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 104 )`.
-- **16** — Копирует широкую строку в буфер назначения.
-- **17** — Записывает `true` в `given`.
-- **20** — Комментарий к коду. разобрать флаг вида -lex
-- **19** — пустые строки для отделения частей кода.
-- **12, 18** — границы блоков или многострочных выражений.
+[Строки 63–76 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L63-L76)
 
-### takeFlag() (21–33)
+#### Блок 2. Ветка `ARG_OUT`
 
-**Зачем** — Сохраняет признак, по которому остальные этапы решают, что писать в протокол.
-
-```text
-  21      static void takeFlag ( bool& flag, bool& given )
-  22      {
-  23          if ( given ) throw ERROR_THROW ( 103 );
-  24          flag = true;
-  25          given = true;
-  26      }
-  27
-  28      enum ArgumentKind
-  29      {
-  30          ARG_IN, ARG_OUT, ARG_LOG, ARG_LEX, ARG_ID,
-  31          ARG_TRACE, ARG_RPN, ARG_ALL, ARG_UNKNOWN
-  32      };
-  33
+```cpp
+case ARG_OUT:   takeFile ( arg, PARM_OUT, parm.out, gOut ); break;
+case ARG_LOG:   takeFile ( arg, PARM_LOG, parm.log, gLog ); break;
+case ARG_LEX:   takeFlag ( parm.lex, gLex ); break;
+case ARG_ID:    takeFlag ( parm.id, gId ); break;
+case ARG_TRACE: takeFlag ( parm.trace, gTrace ); break;
+case ARG_RPN:   takeFlag ( parm.rpn, gRpn ); break;
+case ARG_ALL:
+    if ( gAll ) throw ERROR_THROW ( 103 );
+    gAll = true;
+    parm.lex = parm.id = parm.trace = parm.rpn = true;
+    break;
 ```
 
-**Что делает код по строкам**
+- Когда `gAll`, транслятор останавливает эту проверку с кодом 103. Повтор ключа оставляет два претендующих значения.
+- Записывает `true` в `gAll`.
+- Записывает `parm.id = parm.trace = parm.rpn = true` в `parm.lex`.
 
-- **21** — Определяет `takeFlag`. Включает флаг и отмечает, что его уже встретили. Аргументы `bool& flag, bool& given`.
-- **23** — Проверяет условие `given`. Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 103 )`.
-- **24** — Записывает `true` в `flag`.
-- **25** — Записывает `true` в `given`.
-- **28** — Объявляет тип, набор полей или псевдоним `enum ArgumentKind`.
-- **30** — Продолжает составную команду из соседних строк. Фрагмент `ARG_IN, ARG_OUT, ARG_LOG, ARG_LEX, ARG_ID,`.
-- **31** — Продолжает составную команду из соседних строк. Фрагмент `ARG_TRACE, ARG_RPN, ARG_ALL, ARG_UNKNOWN`.
-- **27, 33** — пустые строки для отделения частей кода.
-- **22, 26, 29, 32** — границы блоков или многострочных выражений.
+[Строки 77–87 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L77-L87)
 
-### argumentKind() (34–56)
+#### Блок 3. Сообщаем, почему обработку нужно остановить
 
-**Зачем** — От выбора категории зависит, считать ли аргумент флагом или взять путь после двоеточия.
+```cpp
+        default:
+            throw ERROR_THROW ( 102 );
+    }
+}
+if ( !gIn )throw ERROR_THROW ( 100 );
 
-```text
-  34      static ArgumentKind argumentKind ( const wchar_t* arg )
-  35      {
-  36          if ( arg[0] != L'-' ) return ARG_UNKNOWN;
-  37
-  38          switch ( arg[1] ) {
-  39              case L'i':
-  40                  if ( starts ( arg, PARM_IN ) ) return ARG_IN;
-  41                  if ( wcscmp ( arg, PARM_ID ) == 0 ) return ARG_ID;
-  42                  break;
-  43              case L'l':
-  44                  if ( starts ( arg, PARM_LOG ) ) return ARG_LOG;
-  45                  if ( wcscmp ( arg, PARM_LEX ) == 0 ) return ARG_LEX;
-  46                  break;
-  47              case L'o':
-  48                  if ( starts ( arg, PARM_OUT ) ) return ARG_OUT;
-  49                  break;
-  50              case L't':
-  51                  if ( wcscmp ( arg, PARM_TRACE ) == 0 ) return ARG_TRACE;
-  52                  break;
-  53              case L'r':
-  54                  if ( wcscmp ( arg, PARM_RPN ) == 0 ) return ARG_RPN;
-  55                  break;
-  56              case L'a':
+size_t len = wcslen ( parm.in );
+if ( len + wcslen ( PARM_OUT_DEFAULT_EXT ) >= PARM_MAX_SIZE ||
+    len + wcslen ( PARM_LOG_DEFAULT_EXT ) >= PARM_MAX_SIZE )
+    throw ERROR_THROW ( 101 );
+
 ```
 
-**Что делает код по строкам**
+- Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 102 )`.
+- Когда `!gIn`, транслятор останавливает эту проверку с кодом 100. Без пути невозможно открыть исходник.
+- Объявляет `len` типа `size_t`. `len` — длина цепочки.
+- Проверяет условие `len + wcslen ( PARM_OUT_DEFAULT_EXT ) >= PARM_MAX_SIZE ||`. Здесь `len` — длина цепочки.
+- Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 101 )`.
+- Код 102 объясняет причину остановки. Такого ключа нет в списке параметров программы.
+- Код 101 объясняет причину остановки. Путь не поместится в буфер параметра.
 
-- **34** — Определяет `argumentKind`. Сначала группирует ключ по первому символу после дефиса, затем сравнивает его целиком или по префиксу. Аргументы `const wchar_t* arg`.
-- **36** — Проверяет условие `arg[0] != L'-'`. Завершает функцию, возвращая `ARG_UNKNOWN`. **Почему такой результат.** Код ARG_UNKNOWN означает, что аргумент не соответствует поддерживаемому ключу. getparm преобразует его в ошибку 102.
-- **38** — Выбирает ветку по значению `arg[1]`. Здесь `arg` — очередной ключ запуска.
-- **39** — Ветка для `L'i'`.
-- **40** — Проверяет условие `starts ( arg, PARM_IN )`. Завершает функцию, возвращая `ARG_IN`. **Почему такой результат.** Совпал префикс -in:. Этот код отправляет getparm в ветку takeFile, которая берёт путь после двоеточия.
-- **41** — Проверяет условие `wcscmp ( arg, PARM_ID ) == 0`. Завершает функцию, возвращая `ARG_ID`. **Почему такой результат.** Совпал флаг -id. По этому коду getparm включает вывод таблицы идентификаторов.
-- **42** — Выходит из ближайшего switch или цикла.
-- **43** — Ветка для `L'l'`.
-- **44** — Проверяет условие `starts ( arg, PARM_LOG )`. Завершает функцию, возвращая `ARG_LOG`. **Почему такой результат.** Совпал префикс -log:. Этот код отправляет getparm в ветку takeFile, которая берёт путь после двоеточия.
-- **45** — Проверяет условие `wcscmp ( arg, PARM_LEX ) == 0`. Завершает функцию, возвращая `ARG_LEX`. **Почему такой результат.** Совпал флаг -lex. По этому коду getparm включает вывод таблицы лексем.
-- **46** — Выходит из ближайшего switch или цикла.
-- **47** — Ветка для `L'o'`.
-- **48** — Проверяет условие `starts ( arg, PARM_OUT )`. Завершает функцию, возвращая `ARG_OUT`. **Почему такой результат.** Совпал префикс -out:. Этот код отправляет getparm в ветку takeFile, которая берёт путь после двоеточия.
-- **49** — Выходит из ближайшего switch или цикла.
-- **50** — Ветка для `L't'`.
-- **51** — Проверяет условие `wcscmp ( arg, PARM_TRACE ) == 0`. Завершает функцию, возвращая `ARG_TRACE`. **Почему такой результат.** Совпал флаг -trace. По этому коду getparm включает вывод трассы синтаксиса.
-- **52** — Выходит из ближайшего switch или цикла.
-- **53** — Ветка для `L'r'`.
-- **54** — Проверяет условие `wcscmp ( arg, PARM_RPN ) == 0`. Завершает функцию, возвращая `ARG_RPN`. **Почему такой результат.** Совпал флаг -rpn. По этому коду getparm включает вывод польской записи.
-- **55** — Выходит из ближайшего switch или цикла.
-- **56** — Ветка для `L'a'`.
-- **37** — пустые строки для отделения частей кода.
-- **35** — границы блоков или многострочных выражений.
+[Строки 88–98 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L88-L98)
 
-### argumentKind() · часть 2 (57–62)
+#### Блок 4. Передаём вызывающему коду результат проверки
 
-**Зачем** — От выбора категории зависит, считать ли аргумент флагом или взять путь после двоеточия.
-
-```text
-  57                  if ( wcscmp ( arg, PARM_ALL ) == 0 ) return ARG_ALL;
-  58                  break;
-  59          }
-  60          return ARG_UNKNOWN;
-  61      }
-  62
+```cpp
+    if ( !gOut ) {
+        wcscpy_s ( parm.out, parm.in );
+        wcscat_s ( parm.out, PARM_OUT_DEFAULT_EXT );
+    }
+    if ( !gLog ) {
+        wcscpy_s ( parm.log, parm.in );
+        wcscat_s ( parm.log, PARM_LOG_DEFAULT_EXT );
+    }
+    return parm;
+}
 ```
 
-**Что делает код по строкам**
+- Проверяет условие `!gOut`. Здесь `gOut` — признак явно заданного пути ASM.
+- Копирует широкую строку в буфер назначения.
+- Приписывает широкую строку к концу заполненного буфера.
+- Проверяет условие `!gLog`. Здесь `gLog` — признак явно заданного пути протокола.
+- wmain получает сразу входной путь, выбранные имена выходных файлов и флаги протокола.
 
-- **57** — Проверяет условие `wcscmp ( arg, PARM_ALL ) == 0`. Завершает функцию, возвращая `ARG_ALL`. **Почему такой результат.** Совпал флаг -all. getparm по этому коду включает сразу четыре вида подробного протокола.
-- **58** — Выходит из ближайшего switch или цикла.
-- **60** — **Почему такой результат.** Код ARG_UNKNOWN означает, что аргумент не соответствует поддерживаемому ключу. getparm преобразует его в ошибку 102.
-- **62** — пустые строки для отделения частей кода.
-- **59, 61** — границы блоков или многострочных выражений.
+[Строки 99–108 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L99-L108)
 
-### getparm() (63–85)
+## Данные, типы и макросы файла
 
-**Зачем** — Подготавливает согласованные параметры для открытия источника, записи протокола и генерации ASM.
+#### Блок 1. Подключаем объявления и правила для файла
 
-```text
-  63      PARM getparm ( int argc, wchar_t* argv[] )
-  64      {
-  65          PARM parm;
-  66          parm.in[0] = parm.out[0] = parm.log[0] = L'\0';
-  67          parm.lex = parm.id = parm.trace = parm.rpn = false;
-  68
-  69          bool gIn = false, gOut = false, gLog = false;
-  70          bool gLex = false, gId = false, gTrace = false, gRpn = false, gAll = false;
-  71
-  72          for ( int i = 1; i < argc; i++ ) {
-  73              const wchar_t* arg = argv[i];
-  74              if ( wcslen ( arg ) >= PARM_MAX_SIZE )throw ERROR_THROW ( 101 );
-  75              switch ( argumentKind ( arg ) ) {
-  76                  case ARG_IN:    takeFile ( arg, PARM_IN, parm.in, gIn ); break;
-  77                  case ARG_OUT:   takeFile ( arg, PARM_OUT, parm.out, gOut ); break;
-  78                  case ARG_LOG:   takeFile ( arg, PARM_LOG, parm.log, gLog ); break;
-  79                  case ARG_LEX:   takeFlag ( parm.lex, gLex ); break;
-  80                  case ARG_ID:    takeFlag ( parm.id, gId ); break;
-  81                  case ARG_TRACE: takeFlag ( parm.trace, gTrace ); break;
-  82                  case ARG_RPN:   takeFlag ( parm.rpn, gRpn ); break;
-  83                  case ARG_ALL:
-  84                      if ( gAll ) throw ERROR_THROW ( 103 );
-  85                      gAll = true;
+```cpp
+#include "Header.h"
+
+namespace Parm
+{
+    // начинается ли строка s с префикса p
 ```
 
-**Что делает код по строкам**
+Подключает `Header.h`. Общий заголовок рабочего транслятора. Большинство его `.cpp` подключают этот файл первой строкой.
 
-- **63** — Определяет `getparm`. Обходит argv, заполняет флаги, проверяет обязательный путь и достраивает имена файлов. Аргументы `int argc, wchar_t* argv[]`.
-- **65** — Объявляет `parm` типа `PARM`. `parm` — параметры запуска.
-- **66** — Записывает `parm.out[0] = parm.log[0] = L'\0'` в `parm.in[0]`.
-- **67** — Записывает `parm.id = parm.trace = parm.rpn = false` в `parm.lex`.
-- **69** — Объявляет `gIn` типа `bool`. `gIn` — признак заданного пути исходника.
-- **70** — Объявляет `gLex` типа `bool`. `gLex` — признак явной передачи -lex.
-- **72** — Цикл начинает с `int i = 1`, проверяет `i < argc` и выполняет после итерации `i++`. Здесь `i` — индекс прохода, `argc` — количество аргументов запуска вместе с именем программы.
-- **73** — Объявляет `arg` типа `wchar_t`. `arg` — очередной ключ запуска.
-- **74** — Проверяет условие `wcslen ( arg ) >= PARM_MAX_SIZE`. Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 101 )`.
-- **75** — Выбирает ветку по значению `argumentKind ( arg )`. Здесь `arg` — очередной ключ запуска.
-- **76** — Ветка для ключ -in:. Вызывает `takeFile`. Отделяет имя файла от ключа, проверяет повтор и пустое значение и копирует путь.
-- **77** — Ветка для ключ -out:. Вызывает `takeFile`. Отделяет имя файла от ключа, проверяет повтор и пустое значение и копирует путь.
-- **78** — Ветка для ключ -log:. Вызывает `takeFile`. Отделяет имя файла от ключа, проверяет повтор и пустое значение и копирует путь.
-- **79** — Ветка для ключ -lex. Вызывает `takeFlag`. Включает флаг и отмечает, что его уже встретили.
-- **80** — Ветка для ключ -id. Вызывает `takeFlag`. Включает флаг и отмечает, что его уже встретили.
-- **81** — Ветка для ключ -trace. Вызывает `takeFlag`. Включает флаг и отмечает, что его уже встретили.
-- **82** — Ветка для ключ -rpn. Вызывает `takeFlag`. Включает флаг и отмечает, что его уже встретили.
-- **83** — Ветка для ключ -all.
-- **84** — Проверяет условие `gAll`. Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 103 )`.
-- **85** — Записывает `true` в `gAll`.
-- **68, 71** — пустые строки для отделения частей кода.
-- **64** — границы блоков или многострочных выражений.
+пустые строки для отделения частей кода.
 
-### getparm() · часть 2 (86–108)
+[Строки 1–5 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L1-L5)
 
-**Зачем** — Подготавливает согласованные параметры для открытия источника, записи протокола и генерации ASM.
+#### Блок 2. Готовим данные и выполняем следующий шаг
 
-```text
-  86                      parm.lex = parm.id = parm.trace = parm.rpn = true;
-  87                      break;
-  88                  default:
-  89                      throw ERROR_THROW ( 102 );
-  90              }
-  91          }
-  92          if ( !gIn )throw ERROR_THROW ( 100 );
-  93
-  94          size_t len = wcslen ( parm.in );
-  95          if ( len + wcslen ( PARM_OUT_DEFAULT_EXT ) >= PARM_MAX_SIZE ||
-  96              len + wcslen ( PARM_LOG_DEFAULT_EXT ) >= PARM_MAX_SIZE )
-  97              throw ERROR_THROW ( 101 );
-  98
-  99          if ( !gOut ) {
- 100              wcscpy_s ( parm.out, parm.in );
- 101              wcscat_s ( parm.out, PARM_OUT_DEFAULT_EXT );
- 102          }
- 103          if ( !gLog ) {
- 104              wcscpy_s ( parm.log, parm.in );
- 105              wcscat_s ( parm.log, PARM_LOG_DEFAULT_EXT );
- 106          }
- 107          return parm;
- 108      }
+```cpp
+
+// разобрать флаг вида -lex
 ```
 
-**Что делает код по строкам**
+пустые строки для отделения частей кода.
 
-- **86** — Записывает `parm.id = parm.trace = parm.rpn = true` в `parm.lex`.
-- **87** — Выходит из ближайшего switch или цикла.
-- **88** — Ветка для значений без собственного case.
-- **89** — Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 102 )`.
-- **92** — Проверяет условие `!gIn`. Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 100 )`.
-- **94** — Объявляет `len` типа `size_t`. `len` — длина цепочки.
-- **95** — Проверяет условие `len + wcslen ( PARM_OUT_DEFAULT_EXT ) >= PARM_MAX_SIZE ||`. Здесь `len` — длина цепочки.
-- **96** — Продолжает составную команду из соседних строк. Здесь `len` — длина цепочки.
-- **97** — Передаёт исключение обработчику. Объект создаёт `ERROR_THROW ( 101 )`.
-- **99** — Проверяет условие `!gOut`. Здесь `gOut` — признак явно заданного пути ASM.
-- **100** — Копирует широкую строку в буфер назначения.
-- **101** — Приписывает широкую строку к концу заполненного буфера.
-- **103** — Проверяет условие `!gLog`. Здесь `gLog` — признак явно заданного пути протокола.
-- **104** — Копирует широкую строку в буфер назначения.
-- **105** — Приписывает широкую строку к концу заполненного буфера.
-- **107** — **Почему такой результат.** wmain получает сразу входной путь, выбранные имена выходных файлов и флаги протокола.
-- **93, 98** — пустые строки для отделения частей кода.
-- **90, 91, 102, 106, 108** — границы блоков или многострочных выражений.
+[Строки 19–20 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L19-L20)
 
-### getparm() · часть 3 (109)
+#### Блок 3. Задаём поля для следующих этапов
 
-**Зачем** — Подготавливает согласованные параметры для открытия источника, записи протокола и генерации ASM.
+```cpp
 
-```text
- 109  }
+enum ArgumentKind
+{
+    ARG_IN, ARG_OUT, ARG_LOG, ARG_LEX, ARG_ID,
+    ARG_TRACE, ARG_RPN, ARG_ALL, ARG_UNKNOWN
+};
+
 ```
 
-**Что делает код по строкам**
+Объявляет тип, набор полей или псевдоним `enum ArgumentKind`.
 
-- **109** — границы блоков или многострочных выражений.
+[Строки 27–33 в исходнике](../../ZDN-2026/Project1/Parm.cpp#L27-L33)
 
 ## Имена и переменные
 
@@ -492,5 +357,120 @@ static void takeFlag ( bool& flag, bool& given )
 - **`gTrace`** — признак явной передачи -trace.
 - **`i`** — индекс прохода.
 - **`key`** — ключ аргумента, литерал ветки или искомое значение.
+
+<details>
+<summary>Весь исходный файл целиком</summary>
+
+```cpp
+#include "Header.h"
+
+namespace Parm
+{
+    // начинается ли строка s с префикса p
+    static bool starts ( const wchar_t* s, const wchar_t* p )
+    {
+        return wcsncmp ( s, p, wcslen ( p ) ) == 0;
+    }
+
+    static void takeFile ( const wchar_t* arg, const wchar_t* key, wchar_t* dest, bool& given )
+    {
+        if ( given )throw ERROR_THROW ( 103 );
+        const wchar_t* value = arg + wcslen ( key );
+        if ( wcslen ( value ) == 0 )throw ERROR_THROW ( 104 );
+        wcscpy_s ( dest, PARM_MAX_SIZE, value );
+        given = true;
+    }
+
+    // разобрать флаг вида -lex
+    static void takeFlag ( bool& flag, bool& given )
+    {
+        if ( given ) throw ERROR_THROW ( 103 );
+        flag = true;
+        given = true;
+    }
+
+    enum ArgumentKind
+    {
+        ARG_IN, ARG_OUT, ARG_LOG, ARG_LEX, ARG_ID,
+        ARG_TRACE, ARG_RPN, ARG_ALL, ARG_UNKNOWN
+    };
+
+    static ArgumentKind argumentKind ( const wchar_t* arg )
+    {
+        if ( arg[0] != L'-' ) return ARG_UNKNOWN;
+
+        switch ( arg[1] ) {
+            case L'i':
+                if ( starts ( arg, PARM_IN ) ) return ARG_IN;
+                if ( wcscmp ( arg, PARM_ID ) == 0 ) return ARG_ID;
+                break;
+            case L'l':
+                if ( starts ( arg, PARM_LOG ) ) return ARG_LOG;
+                if ( wcscmp ( arg, PARM_LEX ) == 0 ) return ARG_LEX;
+                break;
+            case L'o':
+                if ( starts ( arg, PARM_OUT ) ) return ARG_OUT;
+                break;
+            case L't':
+                if ( wcscmp ( arg, PARM_TRACE ) == 0 ) return ARG_TRACE;
+                break;
+            case L'r':
+                if ( wcscmp ( arg, PARM_RPN ) == 0 ) return ARG_RPN;
+                break;
+            case L'a':
+                if ( wcscmp ( arg, PARM_ALL ) == 0 ) return ARG_ALL;
+                break;
+        }
+        return ARG_UNKNOWN;
+    }
+
+    PARM getparm ( int argc, wchar_t* argv[] )
+    {
+        PARM parm;
+        parm.in[0] = parm.out[0] = parm.log[0] = L'\0';
+        parm.lex = parm.id = parm.trace = parm.rpn = false;
+
+        bool gIn = false, gOut = false, gLog = false;
+        bool gLex = false, gId = false, gTrace = false, gRpn = false, gAll = false;
+
+        for ( int i = 1; i < argc; i++ ) {
+            const wchar_t* arg = argv[i];
+            if ( wcslen ( arg ) >= PARM_MAX_SIZE )throw ERROR_THROW ( 101 );
+            switch ( argumentKind ( arg ) ) {
+                case ARG_IN:    takeFile ( arg, PARM_IN, parm.in, gIn ); break;
+                case ARG_OUT:   takeFile ( arg, PARM_OUT, parm.out, gOut ); break;
+                case ARG_LOG:   takeFile ( arg, PARM_LOG, parm.log, gLog ); break;
+                case ARG_LEX:   takeFlag ( parm.lex, gLex ); break;
+                case ARG_ID:    takeFlag ( parm.id, gId ); break;
+                case ARG_TRACE: takeFlag ( parm.trace, gTrace ); break;
+                case ARG_RPN:   takeFlag ( parm.rpn, gRpn ); break;
+                case ARG_ALL:
+                    if ( gAll ) throw ERROR_THROW ( 103 );
+                    gAll = true;
+                    parm.lex = parm.id = parm.trace = parm.rpn = true;
+                    break;
+                default:
+                    throw ERROR_THROW ( 102 );
+            }
+        }
+        if ( !gIn )throw ERROR_THROW ( 100 );
+
+        size_t len = wcslen ( parm.in );
+        if ( len + wcslen ( PARM_OUT_DEFAULT_EXT ) >= PARM_MAX_SIZE ||
+            len + wcslen ( PARM_LOG_DEFAULT_EXT ) >= PARM_MAX_SIZE )
+            throw ERROR_THROW ( 101 );
+
+        if ( !gOut ) {
+            wcscpy_s ( parm.out, parm.in );
+            wcscat_s ( parm.out, PARM_OUT_DEFAULT_EXT );
+        }
+        if ( !gLog ) {
+            wcscpy_s ( parm.log, parm.in );
+            wcscat_s ( parm.log, PARM_LOG_DEFAULT_EXT );
+        }
+        return parm;
+    }
+}
+```
 
 </details>
