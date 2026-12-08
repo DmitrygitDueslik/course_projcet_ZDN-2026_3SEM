@@ -1,5 +1,6 @@
-#include "stdafx.h"
+#include "Header.h"
 #include "Semantic.h"
+#include <vector>
 
 #define SEM_MAX_DEPTH   32      // наибольшая вложенность loop и choose
 #define SEM_MAX_WHEN    256     // наибольшее количество ветвей when в одном choose
@@ -48,10 +49,116 @@ namespace Semantic
 		return k + 1;
 	}
 
+	// Сигнатура библиотечной функции
+	static bool librarySignature ( const char* name, IT::IDDATATYPE& type,
+		int& count, IT::IDDATATYPE& first, IT::IDDATATYPE& second )
+	{
+		IT::IDDATATYPE result = IT::DIGIT;
+		IT::IDDATATYPE arg1 = IT::DIGIT;
+		IT::IDDATATYPE arg2 = IT::NODEF;
+
+		switch ( name[0] ) {
+			case 'a':
+				if ( strcmp ( name, "absolute" ) != 0 ) return false;
+				break;
+			case 'c':
+				if ( strcmp ( name, "code" ) == 0 ) {
+					arg1 = IT::LETTER;
+					break;
+				}
+				if ( strcmp ( name, "concat" ) != 0 ) return false;
+				result = IT::TEXT;
+				arg1 = arg2 = IT::TEXT;
+				break;
+			case 'l':
+				if ( strcmp ( name, "length" ) != 0 ) return false;
+				arg1 = IT::TEXT;
+				break;
+			case 'm':
+				if ( strcmp ( name, "min" ) != 0 && strcmp ( name, "max" ) != 0 ) return false;
+				arg2 = IT::DIGIT;
+				break;
+			case 'p':
+				if ( strcmp ( name, "power" ) != 0 ) return false;
+				arg2 = IT::DIGIT;
+				break;
+			case 'r':
+				if ( strcmp ( name, "random" ) != 0 ) return false;
+				break;
+			case 's':
+				if ( strcmp ( name, "sign" ) == 0 ) {
+					result = IT::LETTER;
+					break;
+				}
+				if ( strcmp ( name, "size" ) == 0 ) {
+					arg1 = IT::NODEF;
+					break;
+				}
+				if ( strcmp ( name, "symbolat" ) != 0 ) return false;
+				result = IT::LETTER;
+				arg1 = IT::TEXT;
+				arg2 = IT::DIGIT;
+				break;
+			default:
+				return false;
+		}
+
+		type = result;
+		count = arg2 == IT::NODEF ? 1 : 2;
+		first = arg1;
+		second = arg2;
+		return true;
+	}
+
+	static bool isLibraryName ( const char* name )
+	{
+		IT::IDDATATYPE type, first, second;
+		int count;
+		return librarySignature ( name, type, count, first, second );
+	}
+
+	//  вспомогательное
+	// В ТИ записи идут в порядке первого появления имени или литерала.
+	static void resolveNames ( LT::LexTable& lextable, IT::IdTable& idtable )
+	{
+		std::vector<int> newIndex ( idtable.size );
+		IT::IdTable resolved = idtable;
+		resolved.size = 0;
+
+		for ( int i = 0; i < idtable.size; i++ ) {
+			IT::Entry e = idtable.table[i];
+			int idx = (int)TI_NULLIDX;
+
+			if ( e.idtype == IT::N ) {
+				idx = IT::IsId ( resolved, e.id, e.scope );
+				if ( idx == (int)TI_NULLIDX )
+					idx = IT::IsId ( resolved, e.id, "" );
+
+				if ( idx == (int)TI_NULLIDX &&
+					librarySignature ( e.id, e.iddatatype, e.nparams, e.ptype[0], e.ptype[1] ) ) {
+					e.idtype = IT::F;
+					e.lib = true;
+					e.scope[0] = '\0';
+				}
+			}
+
+			// Записываем только новые записи. Повторное имя получает уже известный индекс.
+			if ( idx == (int)TI_NULLIDX ) idx = IT::Add ( resolved, e );
+			newIndex[i] = idx;
+		}
+
+		// После уплотнения все ссылки лексем должны указывать на новые номера записей.
+		for ( int k = 0; k < lextable.size; k++ ) {
+			int& idx = lextable.table[k].idxTI;
+			if ( idx != (int)LT_TI_NULLIDX ) idx = newIndex[idx];
+		}
+		idtable.size = resolved.size;
+	}
+
 	static bool redeclared ( int idx )
 	{
 		IT::Entry& e = it->table[idx];
-		if ( Lexer::IsLibraryName ( e.id ) ) return true;
+		if ( isLibraryName ( e.id ) ) return true;
 		for ( int j = 0; j < it->size; j++ ) {                       // имя уже занято подпрограммой
 			IT::Entry& p = it->table[j];
 			if ( (p.idtype == IT::F || p.idtype == IT::R) && strcmp ( p.id, e.id ) == 0 )
@@ -69,7 +176,7 @@ namespace Semantic
 	static bool redefined ( int idx )
 	{
 		IT::Entry& e = it->table[idx];
-		if ( Lexer::IsLibraryName ( e.id ) ) return true;
+		if ( isLibraryName ( e.id ) ) return true;
 		for ( int j = 0; j < idx; j++ ) {
 			IT::Entry& p = it->table[j];
 			if ( (p.idtype == IT::F || p.idtype == IT::R) && strcmp ( p.id, e.id ) == 0 )
@@ -251,9 +358,9 @@ namespace Semantic
 		return v;
 	}
 
-	// ---------------- инструкции ----------------
 	void Analyze ( LT::LexTable& lextable, IT::IdTable& idtable )
 	{
+		resolveNames ( lextable, idtable );
 		lt = &lextable;
 		it = &idtable;
 		pos = 0;

@@ -1,4 +1,10 @@
-#include "stdafx.h"
+#include "Header.h"
+
+static void writeTables ( Log::LOG& log, const Parm::PARM& parm, LT::LexTable& lt, IT::IdTable& it )
+{
+	if ( parm.lex ) Log::WriteLT ( log, lt );
+	if ( parm.id ) Log::WriteIT ( log, it );
+}
 
 int wmain ( int argc, wchar_t* argv[] )
 {
@@ -33,11 +39,7 @@ int wmain ( int argc, wchar_t* argv[] )
 
 		Lexer::Scan ( in, lt, it );
 
-		if ( parm.lex )Log::WriteLT ( log, lt );
-		if ( parm.id )Log::WriteIT ( log, it );
-
 		std::cout << "Лексический анализ выполнен без ошибок" << std::endl;
-		std::cout << "Лексем: " << lt.size << ", идентификаторов: " << it.size << std::endl;
 
 		// 5. Синтаксический анализ
 		LEX::LEX lex;
@@ -55,19 +57,41 @@ int wmain ( int argc, wchar_t* argv[] )
 			Log::WriteLine ( log, "Синтаксический анализ выполнен без ошибок", "" );
 
 			// 6. Семантический анализ (при ошибке бросает исключение, его ловит catch ниже)
-			Semantic::Analyze ( lt, it );
+			try {
+				Semantic::Analyze ( lt, it );
+			}
+			catch ( const Error::ERROR& ) {
+				writeTables ( log, parm, lt, it );
+				throw;
+			}
+			writeTables ( log, parm, lt, it );
+			std::cout << "Лексем: " << lt.size << ", идентификаторов: " << it.size << std::endl;
 			Log::WriteLine ( log, "Семантический анализ выполнен без ошибок", "" );
 			std::cout << "Семантический анализ выполнен без ошибок" << std::endl;
 
 			//// 7. Преобразование выражений в польскую запись (после семантики: таблица лексем изменяется)
-			//if ( parm.rpn ) {
-			//	Log::WriteLine ( log, "Выражения и польская запись:", "" );
-			//	Polish::out = &log.stream;
-			//}
-			//int exprCount = PolishAll ( lt, it );
-			//std::cout << "Выражений преобразовано в польскую запись: " << exprCount << std::endl;
+			if ( parm.rpn ) {
+				Log::WriteLine ( log, "Выражения и польская запись:", "" );
+				Polish::out = &log.stream;
+			}
+			int exprCount = PolishAll ( lt, it );
+			if ( parm.lex ) {
+				Log::WriteLine ( log, "После преобразования в ПОЛИЗ", "" );
+				Log::WriteLT ( log, lt );
+			}
+			std::cout << "Выражений преобразовано в польскую запись: " << exprCount << std::endl;
+			const Generator::Result generated = Generator::Generate ( lt, it, parm.out );
+			if ( generated != Generator::Result::Success ) {
+				const char* message = generated == Generator::Result::CannotWrite
+					? "Could not write -out file"
+					: "The MASM generator does not support this program yet";
+				Log::WriteLine ( log, message, "" );
+				std::cerr << message << std::endl;
+				result = 1;
+			}
 		}
 		else {
+			writeTables ( log, parm, lt, it );
 			Log::WriteLine ( log, "Синтаксический анализ: обнаружены ошибки", "" );
 			result = 1;
 			char diag[MFST_DIAGN_MAXSIZE];

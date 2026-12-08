@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "Header.h"
 #include "MFST.h"
 
 int  FST_TRACE_n = -1;                                  // номер шага

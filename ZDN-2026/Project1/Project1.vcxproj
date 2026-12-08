@@ -142,6 +142,7 @@
   <ItemGroup>
     <ClCompile Include="Error.cpp" />
     <ClCompile Include="FST.cpp" />
+    <ClCompile Include="Generator.cpp" />
     <ClCompile Include="GRB.cpp" />
     <ClCompile Include="In.cpp" />
     <ClCompile Include="IT.cpp" />
@@ -150,15 +151,15 @@
     <ClCompile Include="LT.cpp" />
     <ClCompile Include="Mfst.cpp" />
     <ClCompile Include="Parm.cpp" />
-    <ClCompile Include="main.cpp" />
+    <ClCompile Include="ZDN-2026.cpp" />
     <ClCompile Include="PolishNotation.cpp" />
     <ClCompile Include="Semantic.cpp" />
-    <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Error.h" />
     <ClInclude Include="FST.h" />
-    <ClInclude Include="ZDNLib.h" />
+    <ClInclude Include="Generator.h" />
+    <ClInclude Include="Header.h" />
     <ClInclude Include="Graphs.h" />
     <ClInclude Include="GRB.h" />
     <ClInclude Include="In.h" />
@@ -171,7 +172,6 @@
     <ClInclude Include="Parm.h" />
     <ClInclude Include="PolishNotation.h" />
     <ClInclude Include="Semantic.h" />
-    <ClInclude Include="stdafx.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

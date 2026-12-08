@@ -24,3 +24,4 @@
 #include "Mfst.h"
 #include "Semantic.h"
 #include "PolishNotation.h"
+#include "Generator.h"

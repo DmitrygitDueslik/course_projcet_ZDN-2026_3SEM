@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "Header.h"
 #include "Graphs.h"
 
 namespace Lexer
@@ -125,75 +125,6 @@ namespace Lexer
 		dst[k] = '\0';
 	}
 
-	// Сигнатура библиотечной функции
-	static bool librarySignature ( const char* name, IT::IDDATATYPE& type,
-		int& count, IT::IDDATATYPE& first, IT::IDDATATYPE& second )
-	{
-		IT::IDDATATYPE result = IT::DIGIT;
-		IT::IDDATATYPE arg1 = IT::DIGIT;
-		IT::IDDATATYPE arg2 = IT::NODEF;
-
-		switch ( name[0] ) {
-			case 'a':
-				if ( strcmp ( name, "absolute" ) != 0 ) return false;
-				break;
-			case 'c':
-				if ( strcmp ( name, "code" ) == 0 ) {
-					arg1 = IT::LETTER;
-					break;
-				}
-				if ( strcmp ( name, "concat" ) != 0 ) return false;
-				result = IT::TEXT;
-				arg1 = arg2 = IT::TEXT;
-				break;
-			case 'l':
-				if ( strcmp ( name, "length" ) != 0 ) return false;
-				arg1 = IT::TEXT;
-				break;
-			case 'm':
-				if ( strcmp ( name, "min" ) != 0 && strcmp ( name, "max" ) != 0 ) return false;
-				arg2 = IT::DIGIT;
-				break;
-			case 'p':
-				if ( strcmp ( name, "power" ) != 0 ) return false;
-				arg2 = IT::DIGIT;
-				break;
-			case 'r':
-				if ( strcmp ( name, "random" ) != 0 ) return false;
-				break;
-			case 's':
-				if ( strcmp ( name, "sign" ) == 0 ) {
-					result = IT::LETTER;
-					break;
-				}
-				if ( strcmp ( name, "size" ) == 0 ) {
-					arg1 = IT::NODEF;
-					break;
-				}
-				if ( strcmp ( name, "symbolat" ) != 0 ) return false;
-				result = IT::LETTER;
-				arg1 = IT::TEXT;
-				arg2 = IT::DIGIT;
-				break;
-			default:
-				return false;
-		}
-
-		type = result;
-		count = arg2 == IT::NODEF ? 1 : 2;
-		first = arg1;
-		second = arg2;
-		return true;
-	}
-
-	bool IsLibraryName ( const char* name )
-	{
-		IT::IDDATATYPE type, first, second;
-		int count;
-		return librarySignature ( name, type, count, first, second );
-	}
-
-	//  вспомогательное
 	static bool isLetter ( unsigned char c ) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
 	static bool isDigit ( unsigned char c ) { return c >= '0' && c <= '9'; }
 
@@ -392,24 +323,13 @@ namespace Lexer
 									pendingVar = idx;
 									break;
 								}
-							default: {                                        // использование имени
-									idx = IT::IsId ( it, buf, scope );                // в своей области
-									if ( idx == (int)TI_NULLIDX )
-										idx = IT::IsId ( it, buf, "" );               // среди подпрограмм
-									if ( idx == (int)TI_NULLIDX ) {
-										IT::Entry e = IT::NewEntry ( );
-										copyStr ( e.id, buf );
-										e.idxfirstLE = lt.size;
-										if ( librarySignature ( buf, e.iddatatype, e.nparams, e.ptype[0], e.ptype[1] ) ) {
-											e.idtype = IT::F;
-											e.lib = true;
-										}
-										else {
-											copyStr ( e.scope, scope );
-											e.idtype = IT::N;
-										}
-										idx = IT::Add ( it, e );
-									}
+							default: {                                   // имя используется в выражении или инструкции
+									IT::Entry e = IT::NewEntry ( );
+									copyStr ( e.id, buf );
+									copyStr ( e.scope, scope );
+									e.idtype = IT::N;
+									e.idxfirstLE = lt.size;
+									idx = IT::Add ( it, e );
 									break;
 								}
 						}
