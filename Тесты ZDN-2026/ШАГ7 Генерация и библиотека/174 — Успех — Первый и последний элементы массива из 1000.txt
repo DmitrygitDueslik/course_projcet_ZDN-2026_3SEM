@@ -1,0 +1,8 @@
+<origin>
+    <var digit a[1000]>
+    <set a[0] = 4>
+    <set a[999] = 9>
+    <showline size(a)>
+    <showline a[0]>
+    <showline a[999]>
+</origin>

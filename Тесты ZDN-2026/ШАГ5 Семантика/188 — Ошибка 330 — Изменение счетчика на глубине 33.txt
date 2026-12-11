@@ -1,0 +1,102 @@
+<origin>
+<var digit i0>
+<var digit i1>
+<var digit i2>
+<var digit i3>
+<var digit i4>
+<var digit i5>
+<var digit i6>
+<var digit i7>
+<var digit i8>
+<var digit i9>
+<var digit i10>
+<var digit i11>
+<var digit i12>
+<var digit i13>
+<var digit i14>
+<var digit i15>
+<var digit i16>
+<var digit i17>
+<var digit i18>
+<var digit i19>
+<var digit i20>
+<var digit i21>
+<var digit i22>
+<var digit i23>
+<var digit i24>
+<var digit i25>
+<var digit i26>
+<var digit i27>
+<var digit i28>
+<var digit i29>
+<var digit i30>
+<var digit i31>
+<var digit i32>
+<loop i0 from 1 to 1>
+<loop i1 from 1 to 1>
+<loop i2 from 1 to 1>
+<loop i3 from 1 to 1>
+<loop i4 from 1 to 1>
+<loop i5 from 1 to 1>
+<loop i6 from 1 to 1>
+<loop i7 from 1 to 1>
+<loop i8 from 1 to 1>
+<loop i9 from 1 to 1>
+<loop i10 from 1 to 1>
+<loop i11 from 1 to 1>
+<loop i12 from 1 to 1>
+<loop i13 from 1 to 1>
+<loop i14 from 1 to 1>
+<loop i15 from 1 to 1>
+<loop i16 from 1 to 1>
+<loop i17 from 1 to 1>
+<loop i18 from 1 to 1>
+<loop i19 from 1 to 1>
+<loop i20 from 1 to 1>
+<loop i21 from 1 to 1>
+<loop i22 from 1 to 1>
+<loop i23 from 1 to 1>
+<loop i24 from 1 to 1>
+<loop i25 from 1 to 1>
+<loop i26 from 1 to 1>
+<loop i27 from 1 to 1>
+<loop i28 from 1 to 1>
+<loop i29 from 1 to 1>
+<loop i30 from 1 to 1>
+<loop i31 from 1 to 1>
+<loop i32 from 1 to 1>
+<set i32 = 2>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</loop>
+</origin>

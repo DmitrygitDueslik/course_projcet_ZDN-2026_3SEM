@@ -1,0 +1,4 @@
+<origin>
+    <showline 7>
+</origin>
+// комментарий с <var> и кавычкой "

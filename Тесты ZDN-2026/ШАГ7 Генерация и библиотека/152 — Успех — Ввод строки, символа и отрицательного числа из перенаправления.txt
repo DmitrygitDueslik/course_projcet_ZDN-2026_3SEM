@@ -1,0 +1,11 @@
+<origin>
+<var text name>
+<var letter a>
+<var digit n>
+<ask name>
+<ask a>
+<ask n>
+<showline name>
+<showline a>
+<showline n>
+</origin>

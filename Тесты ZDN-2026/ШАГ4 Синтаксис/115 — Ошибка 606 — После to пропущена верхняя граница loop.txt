@@ -1,0 +1,6 @@
+<origin>
+    <var digit i>
+    <loop i from 1 to >
+        <showline i>
+    </loop>
+</origin>

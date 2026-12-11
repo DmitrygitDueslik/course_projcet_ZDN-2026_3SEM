@@ -1,0 +1,3 @@
+<origin>
+    <var digit show = 7>
+</origin>

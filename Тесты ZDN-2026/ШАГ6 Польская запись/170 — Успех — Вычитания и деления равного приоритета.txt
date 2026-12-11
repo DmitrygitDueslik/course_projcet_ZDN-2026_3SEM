@@ -1,0 +1,4 @@
+<origin>
+    <showline 18 / 3 / 2>
+    <showline 10 - 4 - 2>
+</origin>

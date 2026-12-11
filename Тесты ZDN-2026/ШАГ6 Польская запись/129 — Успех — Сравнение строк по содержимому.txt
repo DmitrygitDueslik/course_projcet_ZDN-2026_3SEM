@@ -1,0 +1,4 @@
+<origin>
+<showline "Äèìà" equal "Äèìà">
+<showline "Äèìà" noteq "Äèíà">
+</origin>

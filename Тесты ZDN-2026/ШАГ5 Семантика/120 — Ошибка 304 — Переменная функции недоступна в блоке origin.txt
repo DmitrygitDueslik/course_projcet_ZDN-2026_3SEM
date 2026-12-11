@@ -1,0 +1,7 @@
+<unit digit f>
+    <var digit local = 1>
+    <give local>
+</unit>
+<origin>
+    <showline local>
+</origin>

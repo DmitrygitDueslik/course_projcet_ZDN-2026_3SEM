@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Project1/Project1.vcxproj" Id="9d568f95-e980-46be-8854-0147bcea198e">
+    <BuildDependency Project="ZDNLib/ZDNLib.vcxproj" />
+  </Project>
+  <Project Path="ZDNLib/ZDNLib.vcxproj" Id="64e069b2-c112-48df-8e25-11f4546335d9" />
+</Solution>

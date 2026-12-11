@@ -1,0 +1,7 @@
+<unit letter first : text s>
+    <give symbolat(s, 0)>
+</unit>
+<origin>
+    <showline first("яна")>
+    <showline code(first("яна"))>
+</origin>

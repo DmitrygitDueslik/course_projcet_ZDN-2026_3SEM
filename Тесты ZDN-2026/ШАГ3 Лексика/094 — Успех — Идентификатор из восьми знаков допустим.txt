@@ -1,0 +1,4 @@
+<origin>
+    <var digit abcdefg1 = 7>
+    <showline abcdefg1>
+</origin>

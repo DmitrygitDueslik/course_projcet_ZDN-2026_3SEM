@@ -1,0 +1,5 @@
+<origin>
+<var digit a[2]>
+<var digit i = 0 - 1>
+<set a[i] = 5>
+</origin>

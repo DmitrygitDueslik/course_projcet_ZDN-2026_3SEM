@@ -1,0 +1,18 @@
+<origin>
+<var digit n = 2>
+<choose n>
+<when 1>
+<showline 10>
+<when 2>
+<showline 20>
+<other>
+<showline 30>
+</choose>
+<set n = 5>
+<choose n>
+<when 1>
+<showline 40>
+<other>
+<showline 50>
+</choose>
+</origin>

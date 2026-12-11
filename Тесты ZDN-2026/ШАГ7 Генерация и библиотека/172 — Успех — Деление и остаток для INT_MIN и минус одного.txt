@@ -1,0 +1,6 @@
+<origin>
+    <var digit a = 0 - 2147483647 - 1>
+    <var digit b = 0 - 1>
+    <showline a / b>
+    <showline a % b>
+</origin>

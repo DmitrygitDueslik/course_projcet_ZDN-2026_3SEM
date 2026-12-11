@@ -1,0 +1,3 @@
+<origin>
+    <var digit a_b = 7>
+</origin>

@@ -1,0 +1,3 @@
+<origin>
+  <var digit x = 007>
+</origin>

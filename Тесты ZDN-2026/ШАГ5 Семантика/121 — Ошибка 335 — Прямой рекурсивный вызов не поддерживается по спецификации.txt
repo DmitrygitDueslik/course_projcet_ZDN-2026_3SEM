@@ -1,0 +1,6 @@
+<unit digit repeat : digit n>
+    <give repeat(n)>
+</unit>
+<origin>
+    <showline 0>
+</origin>

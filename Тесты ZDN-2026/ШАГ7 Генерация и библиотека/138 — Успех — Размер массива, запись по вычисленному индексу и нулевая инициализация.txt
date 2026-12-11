@@ -1,0 +1,8 @@
+<origin>
+<var digit a[3]>
+<var digit i = 1>
+<set a[i + 1] = 9>
+<showline size(a)>
+<showline a[0]>
+<showline a[2]>
+</origin>

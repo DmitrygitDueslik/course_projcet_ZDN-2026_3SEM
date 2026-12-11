@@ -1,0 +1,5 @@
+<origin>
+<showline "Привет, Дима!">
+<showline code('Д')>
+<showline sign(196)>
+</origin>

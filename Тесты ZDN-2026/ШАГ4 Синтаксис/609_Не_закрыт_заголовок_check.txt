@@ -1,0 +1,25 @@
+<unit digit sq : digit v>
+<give v * v>
+</unit>
+<act say : text s>
+<show s>
+</act>
+<origin>
+<var digit x = 5>
+<set x = x + 1>
+<run say("hi")>
+<spin x less 10>
+<set x = x + 1>
+</spin>
+<check x equal 10
+<show x>
+</check>
+<ask x>
+<loop x from 1 to 3>
+<show x>
+</loop>
+<choose x>
+<when 1>
+<show x>
+</choose>
+</origin>

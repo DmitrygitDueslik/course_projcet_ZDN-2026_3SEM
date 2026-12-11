@@ -1,0 +1,10 @@
+<origin>
+    <choose 1>
+    <when 1>
+        <showline 1>
+    <other>
+        <showline 2>
+    <other>
+        <showline 3>
+    </choose>
+</origin>

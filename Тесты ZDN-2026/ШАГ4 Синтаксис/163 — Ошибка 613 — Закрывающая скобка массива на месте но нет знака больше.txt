@@ -1,0 +1,4 @@
+<origin>
+    <var digit data[3]
+    <showline 7>
+</origin>

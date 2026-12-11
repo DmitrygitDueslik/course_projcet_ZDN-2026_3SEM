@@ -1,0 +1,8 @@
+<origin>
+    <var text s>
+    <var digit n>
+    <ask s>
+    <ask n>
+    <showline length(s)>
+    <showline n>
+</origin>

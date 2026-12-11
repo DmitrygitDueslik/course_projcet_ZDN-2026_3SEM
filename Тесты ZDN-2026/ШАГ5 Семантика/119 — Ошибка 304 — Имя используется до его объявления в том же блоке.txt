@@ -1,0 +1,4 @@
+<origin>
+    <showline counter>
+    <var digit counter = 7>
+</origin>

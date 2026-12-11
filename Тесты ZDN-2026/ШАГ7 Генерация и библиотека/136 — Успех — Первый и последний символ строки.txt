@@ -1,0 +1,4 @@
+<origin>
+<showline symbolat("ßÆ", 0)>
+<showline symbolat("ßÆ", 1)>
+</origin>

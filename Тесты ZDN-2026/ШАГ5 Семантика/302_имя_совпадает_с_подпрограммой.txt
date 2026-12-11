@@ -1,0 +1,6 @@
+<unit digit f>
+<give 1>
+</unit>
+<origin>
+<var digit f>
+</origin>

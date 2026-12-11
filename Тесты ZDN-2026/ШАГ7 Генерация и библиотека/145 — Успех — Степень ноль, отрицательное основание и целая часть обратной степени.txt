@@ -1,0 +1,6 @@
+<origin>
+<showline power(7, 0)>
+<showline power(0 - 3, 2)>
+<showline power(0 - 1, 0 - 3)>
+<showline power(2, 0 - 3)>
+</origin>

@@ -1,0 +1,3 @@
+<origin>
+    <var digit a[1001]>
+</origin>

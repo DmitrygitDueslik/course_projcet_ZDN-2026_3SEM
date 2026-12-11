@@ -1,0 +1,8 @@
+<origin>
+    <var digit a>
+    <var digit b>
+    <ask a>
+    <ask b>
+    <showline a>
+    <showline b>
+</origin>

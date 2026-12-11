@@ -1,0 +1,6 @@
+<unit digit five>
+    <give 5>
+</unit>
+<origin>
+    <showline five()>
+</origin>

@@ -1,0 +1,100 @@
+<unit digit sumdig : digit value>
+    <var digit rest = absolute(value)>
+    <var digit total = 0>
+    <spin rest more 0>
+        <set total = total + rest % 10>
+        <set rest = rest / 10>
+    </spin>
+    <give total>
+</unit>
+
+<unit logic isbig : digit value>
+    <give value moreeq 100 and value noteq 0>
+</unit>
+
+<unit text mark : text name>
+    <var text result = concat(name, " - ок")>
+    <give result>
+</unit>
+
+<act report : text label, digit value>
+    <show label>
+    <showline value>
+</act>
+
+<origin>
+    <var digit number>
+    <var digit total>
+    <var logic big>
+    <var letter first>
+    <var text name>
+    <var digit squares[5]>
+    <var digit i = 0>
+
+    <show "Введите непустое имя: ">
+    <ask name>
+    <show "Введите целое число: ">
+    <ask number>
+
+    <showline "">
+    <showline "Работа со строкой">
+    <run report("Длина имени length(name): ", length(name))>
+    <set first = symbolat(name, 0)>
+    <show "Первая буква symbolat(name, 0): ">
+    <showline first>
+    <run report("Код первой буквы code(first): ", code(first))>
+    <show "Имя с пометкой через mark и concat: ">
+    <showline mark(name)>
+
+    <showline "">
+    <showline "Работа с числом">
+    <set total = sumdig(number)>
+    <run report("Сумма цифр sumdig(number): ", total)>
+    <set big = isbig(number)>
+    <show "Число не меньше 100 (isbig): ">
+    <showline big>
+    <set big = total lesseq 100 or not big>
+    <show "Сумма цифр не больше 100 или число меньше 100: ">
+    <showline big>
+    <check number moreeq 100>
+        <showline "Число не меньше 100">
+    <other>
+        <showline "Число меньше 100">
+    </check>
+    <run report("(Число - сумма цифр) * 2: ", (number - total) * 2)>
+
+    <showline "">
+    <showline "Квадраты чисел от 1 до 5 (power)">
+    <spin i less size(squares)>
+        <set squares[i] = power(i + 1, 2)>
+        <set i = i + 1>
+    </spin>
+    <set i = 0>
+    <spin i less size(squares)>
+        <show i + 1>
+        <show " в квадрате = ">
+        <showline squares[i]>
+        <set i = i + 1>
+    </spin>
+
+    <showline "">
+    <show "Цикл loop от 1 до 3: ">
+    <loop i from 1 to 3>
+        <show i>
+        <show ' '>
+    </loop>
+    <showline "">
+
+    <show "Выбор choose по первой букве: ">
+    <choose first>
+        <when 'Д'>
+            <showline "имя начинается на Д">
+        <other>
+            <showline "первая буква отличается от Д">
+    </choose>
+
+    <run report("max(сумма цифр, min(число, 100)): ", max(total, min(number, 100)))>
+    <run report("Случайное число random(100), от 0 до 99: ", random(100))>
+    <show "Символ с кодом 90, sign(90): ">
+    <showline sign(90)>
+</origin>

@@ -1,0 +1,3 @@
+<origin>
+    <showline "a//b">
+</origin>

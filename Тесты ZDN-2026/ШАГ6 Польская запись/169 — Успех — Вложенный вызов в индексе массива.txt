@@ -1,0 +1,5 @@
+<origin>
+    <var digit a[3]>
+    <set a[1] = 8>
+    <showline a[min(2, 1)] + max(2, 3)>
+</origin>

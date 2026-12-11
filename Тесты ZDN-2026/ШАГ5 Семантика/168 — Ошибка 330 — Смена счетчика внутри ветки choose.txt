@@ -1,0 +1,9 @@
+<origin>
+    <var digit i>
+    <loop i from 1 to 3>
+    <choose i>
+    <when 1>
+    <set i = 3>
+    </choose>
+    </loop>
+</origin>

@@ -1,0 +1,10 @@
+<unit digit f : digit v>
+    <var digit a[2]>
+    <var digit old = a[1]>
+    <set a[1] = v>
+    <give old>
+</unit>
+<origin>
+    <showline f(7)>
+    <showline f(8)>
+</origin>

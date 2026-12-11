@@ -1,0 +1,6 @@
+<unit text mark : text name>
+<give concat(name, "!")>
+</unit>
+<origin>
+<showline concat(mark("Первый"), mark("Второй"))>
+</origin>

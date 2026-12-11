@@ -1,0 +1,14 @@
+<origin>
+<var digit i>
+<loop i from 2 to 4>
+<showline i>
+</loop>
+<loop i from 3 to 2>
+<showline 99>
+</loop>
+<set i = 3>
+<spin i more 1>
+<showline i>
+<set i = i - 1>
+</spin>
+</origin>

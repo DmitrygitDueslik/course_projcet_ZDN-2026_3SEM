@@ -1,0 +1,9 @@
+<origin>
+<var letter a[3]>
+<set a[0] = 'À'>
+<set a[1] = 'Á'>
+<set a[2] = 'Â'>
+<showline a[0]>
+<showline a[1]>
+<showline a[2]>
+</origin>

@@ -1,0 +1,4 @@
+<origin>
+    <var digit n = 2>
+    <showline size(n)>
+</origin>

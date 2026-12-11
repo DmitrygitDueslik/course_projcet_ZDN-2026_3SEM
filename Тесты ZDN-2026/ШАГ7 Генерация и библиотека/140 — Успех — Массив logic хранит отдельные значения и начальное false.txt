@@ -1,0 +1,8 @@
+<origin>
+<var logic a[3]>
+<set a[0] = true>
+<set a[1] = false>
+<showline a[0]>
+<showline a[1]>
+<showline a[2]>
+</origin>

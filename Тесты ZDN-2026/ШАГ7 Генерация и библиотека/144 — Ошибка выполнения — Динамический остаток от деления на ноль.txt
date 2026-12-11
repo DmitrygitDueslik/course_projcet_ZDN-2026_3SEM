@@ -1,0 +1,4 @@
+<origin>
+<var digit d = 0>
+<showline 3 % d>
+</origin>

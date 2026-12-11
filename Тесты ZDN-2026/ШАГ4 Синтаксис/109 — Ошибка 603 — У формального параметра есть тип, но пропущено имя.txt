@@ -1,0 +1,6 @@
+<unit digit f : digit>
+    <give 1>
+</unit>
+<origin>
+    <showline 0>
+</origin>

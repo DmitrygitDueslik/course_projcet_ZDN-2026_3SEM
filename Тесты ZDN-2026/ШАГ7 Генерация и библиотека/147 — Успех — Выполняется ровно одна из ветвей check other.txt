@@ -1,0 +1,12 @@
+<origin>
+<check 2 less 3>
+<showline 1>
+<other>
+<showline 2>
+</check>
+<check 4 less 3>
+<showline 3>
+<other>
+<showline 4>
+</check>
+</origin>
